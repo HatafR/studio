@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useAuth } from "@/components/auth-context";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { StatsCards } from "@/components/stats-cards";
@@ -10,72 +10,66 @@ import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { ExpenseChart } from "@/components/expense-chart";
 import { AIInsights } from "@/components/ai-insights";
 import { BudgetTracker } from "@/components/budget-tracker";
-import { db } from "@/lib/firebase";
-import { collection, query, onSnapshot, orderBy, where } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, where } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Wallet, LogIn, CheckCircle2, UserPlus, Calendar as CalendarIcon } from "lucide-react";
+import { Wallet, LogIn, CheckCircle2, UserPlus, Calendar as CalendarIcon, Search, Download } from "lucide-react";
 import Image from "next/image";
-import { startOfMonth, endOfMonth, format } from "date-fns";
+import { format } from "date-fns";
 
 export default function Home() {
   const { user, loading, login, signup } = useAuth();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [stats, setStats] = useState({ income: 0, expenses: 0 });
-  const [isLoginView, setIsLoginView] = useState(true);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
+  const firestore = useFirestore();
   
-  // Filtering states
+  // Filtering & Search states
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), "yyyy-MM"));
+  const [searchQuery, setSearchQuery] = useState("");
 
-  useEffect(() => {
-    if (!user) {
-      setTransactions([]);
-      setStats({ income: 0, expenses: 0 });
-      return;
-    }
-
+  // Memoized query for transactions based on selected month
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    
     const [year, month] = selectedMonth.split("-").map(Number);
     const startDate = format(new Date(year, month - 1, 1), "yyyy-MM-dd");
     const endDate = format(new Date(year, month, 0), "yyyy-MM-dd");
 
-    const q = query(
-      collection(db, "users", user.uid, "transactions"),
+    return query(
+      collection(firestore, "users", user.uid, "transactions"),
       where("date", ">=", startDate),
       where("date", "<=", endDate),
       orderBy("date", "desc")
     );
+  }, [user, firestore, selectedMonth]);
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const txs: Transaction[] = [];
-      let totalIncome = 0;
-      let totalExpenses = 0;
+  const { data: rawTransactions, isLoading: isTransactionsLoading } = useCollection<Transaction>(transactionsQuery);
 
-      snapshot.forEach((doc) => {
-        const data = doc.data();
-        const tx = { id: doc.id, ...data } as Transaction;
-        txs.push(tx);
+  // Filter transactions by search query client-side
+  const filteredTransactions = useMemo(() => {
+    if (!rawTransactions) return [];
+    return rawTransactions.filter(tx => 
+      tx.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      tx.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [rawTransactions, searchQuery]);
 
-        if (tx.type === "income") {
-          totalIncome += tx.amount;
-        } else {
-          totalExpenses += tx.amount;
-        }
-      });
+  // Calculate stats
+  const stats = useMemo(() => {
+    if (!rawTransactions) return { income: 0, expenses: 0 };
+    return rawTransactions.reduce((acc, tx) => {
+      if (tx.type === "income") acc.income += tx.amount;
+      else acc.expenses += tx.amount;
+      return acc;
+    }, { income: 0, expenses: 0 });
+  }, [rawTransactions]);
 
-      setTransactions(txs);
-      setStats({ income: totalIncome, expenses: totalExpenses });
-    }, (error) => {
-      console.error("Error fetching transactions:", error);
-    });
-
-    return () => unsubscribe();
-  }, [user, selectedMonth]);
+  const [isLoginView, setIsLoginView] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,10 +81,28 @@ export default function Home() {
         await signup(email, password);
       }
     } catch (err) {
-      // Error handled in context with toast
+      // Error handled in context
     } finally {
       setAuthLoading(false);
     }
+  };
+
+  const handleExport = () => {
+    if (!rawTransactions) return;
+    const csv = [
+      ["Tanggal", "Tipe", "Kategori", "Keterangan", "Jumlah"],
+      ...rawTransactions.map(tx => [tx.date, tx.type, tx.category, tx.description, tx.amount])
+    ].map(e => e.join(",")).join("\n");
+    
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `transaksi-${selectedMonth}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const generateMonthOptions = () => {
@@ -187,18 +199,6 @@ export default function Home() {
                   </form>
                 </CardContent>
               </Card>
-
-              <ul className="space-y-3">
-                <li className="flex items-center gap-2 text-muted-foreground">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Pembaruan Real-time
-                </li>
-                <li className="flex items-center gap-2 text-muted-foreground">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Autentikasi Email Aman
-                </li>
-                <li className="flex items-center gap-2 text-muted-foreground">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Sistem Anggaran Pintar
-                </li>
-              </ul>
             </div>
             <div className="relative aspect-square overflow-hidden rounded-3xl bg-secondary shadow-2xl">
               <Image 
@@ -225,32 +225,37 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h2 className="text-xl font-bold text-muted-foreground">Ringkasan Keuangan</h2>
               <div className="flex items-center gap-3">
-                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                  <SelectTrigger className="w-[180px] bg-secondary/10 border-none">
-                    <SelectValue placeholder="Pilih Bulan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {generateMonthOptions().map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Button variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2">
+                  <Download className="h-4 w-4" /> Ekspor
+                </Button>
+                <div className="flex items-center gap-2 bg-secondary/10 px-3 py-1 rounded-md border">
+                  <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                  <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                    <SelectTrigger className="w-[140px] bg-transparent border-none shadow-none focus:ring-0">
+                      <SelectValue placeholder="Pilih Bulan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {generateMonthOptions().map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
             
             <div className="grid gap-8">
               <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                 <div className="lg:col-span-1">
-                  <ExpenseChart transactions={transactions} />
+                  <ExpenseChart transactions={rawTransactions || []} />
                 </div>
                 <div className="lg:col-span-1">
                   <BudgetTracker currentExpenses={stats.expenses} />
                 </div>
                 <div className="lg:col-span-1">
-                  <AIInsights transactions={transactions} />
+                  <AIInsights transactions={rawTransactions || []} />
                 </div>
               </div>
               
@@ -260,13 +265,34 @@ export default function Home() {
             </div>
           </section>
 
-          <section>
-            <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h2 className="text-xl font-bold text-muted-foreground">Transaksi Terakhir</h2>
-              <AddTransactionDialog />
+          <section className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="text-xl font-bold text-muted-foreground">Daftar Transaksi</h2>
+                <p className="text-sm text-muted-foreground">Menampilkan {filteredTransactions.length} transaksi</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input 
+                    placeholder="Cari transaksi..." 
+                    className="pl-9 w-[200px] sm:w-[300px]"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+                <AddTransactionDialog />
+              </div>
             </div>
-            <div className="rounded-2xl bg-secondary/10 p-2 sm:p-4">
-              <TransactionList transactions={transactions} />
+            <div className="rounded-2xl bg-secondary/5 border p-2 sm:p-4">
+              {isTransactionsLoading ? (
+                <div className="flex flex-col items-center justify-center py-12 gap-4">
+                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+                  <p className="text-sm text-muted-foreground">Memuat transaksi...</p>
+                </div>
+              ) : (
+                <TransactionList transactions={filteredTransactions} />
+              )}
             </div>
           </section>
         </div>
