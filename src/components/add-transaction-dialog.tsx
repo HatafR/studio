@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -25,6 +24,8 @@ import {
 } from "@/components/ui/select";
 import { Plus, Utensils, Car, Banknote, ShoppingBag, Gamepad2, Zap, MoreHorizontal } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 export const CATEGORIES = [
   { id: "food", name: "Food & Dining", icon: Utensils },
@@ -49,7 +50,7 @@ export function AddTransactionDialog() {
     date: new Date().toISOString().split("T")[0],
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
 
@@ -63,38 +64,42 @@ export function AddTransactionDialog() {
     }
 
     setLoading(true);
-    try {
-      await addDoc(collection(db, "transactions"), {
-        userId: user.uid,
-        type: formData.type,
-        amount: parseFloat(formData.amount),
-        category: formData.category,
-        description: formData.description || formData.category,
-        date: formData.date,
-        createdAt: serverTimestamp(),
+    const docData = {
+      userId: user.uid,
+      type: formData.type,
+      amount: parseFloat(formData.amount),
+      category: formData.category,
+      description: formData.description || formData.category,
+      date: formData.date,
+      createdAt: serverTimestamp(),
+    };
+
+    addDoc(collection(db, "transactions"), docData)
+      .then(() => {
+        setOpen(false);
+        setFormData({
+          type: "expense",
+          amount: "",
+          category: "food",
+          description: "",
+          date: new Date().toISOString().split("T")[0],
+        });
+        toast({
+          title: "Transaction Added",
+          description: "Your transaction has been saved successfully.",
+        });
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: "transactions",
+          operation: "create",
+          requestResourceData: docData,
+        });
+        errorEmitter.emit("permission-error", permissionError);
+      })
+      .finally(() => {
+        setLoading(false);
       });
-      setOpen(false);
-      setFormData({
-        type: "expense",
-        amount: "",
-        category: "food",
-        description: "",
-        date: new Date().toISOString().split("T")[0],
-      });
-      toast({
-        title: "Transaction Added",
-        description: "Your transaction has been saved successfully.",
-      });
-    } catch (error) {
-      console.error("Error adding transaction:", error);
-      toast({
-        title: "Error",
-        description: "Failed to add transaction. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
   };
 
   return (

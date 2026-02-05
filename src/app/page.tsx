@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -10,13 +9,20 @@ import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { db } from "@/lib/firebase";
 import { collection, query, where, onSnapshot, orderBy } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
-import { Wallet, LogIn, ChevronRight, CheckCircle2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Wallet, LogIn, ChevronRight, CheckCircle2, UserPlus } from "lucide-react";
 import Image from "next/image";
 
 export default function Home() {
-  const { user, loading, login } = useAuth();
+  const { user, loading, login, signup } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [stats, setStats] = useState({ income: 0, expenses: 0 });
+  const [isLoginView, setIsLoginView] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -27,8 +33,7 @@ export default function Home() {
     const q = query(
       collection(db, "transactions"),
       where("userId", "==", user.uid),
-      orderBy("date", "desc"),
-      orderBy("createdAt", "desc")
+      orderBy("date", "desc")
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -55,6 +60,22 @@ export default function Home() {
     return () => unsubscribe();
   }, [user]);
 
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    try {
+      if (isLoginView) {
+        await login(email, password);
+      } else {
+        await signup(email, password);
+      }
+    } catch (err) {
+      // Error handled in context with toast
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -71,9 +92,6 @@ export default function Home() {
             <Wallet className="h-6 w-6 text-primary" />
             <span className="font-headline text-xl font-bold text-primary">myUang</span>
           </div>
-          <Button variant="outline" onClick={login} className="rounded-full">
-            <LogIn className="mr-2 h-4 w-4" /> Sign In
-          </Button>
         </header>
 
         <main className="flex-1">
@@ -86,17 +104,66 @@ export default function Home() {
               <p className="text-xl text-muted-foreground">
                 Track your spending, monitor your income, and achieve your financial goals with our clean and minimalist dashboard.
               </p>
-              <div className="flex flex-wrap gap-4">
-                <Button size="lg" onClick={login} className="rounded-full px-8 h-12 text-lg">
-                  Get Started for Free <ChevronRight className="ml-2 h-5 w-5" />
-                </Button>
-              </div>
+              
+              <Card className="border-none bg-secondary/20 shadow-none">
+                <CardHeader>
+                  <CardTitle>{isLoginView ? "Sign In" : "Create Account"}</CardTitle>
+                  <CardDescription>
+                    {isLoginView ? "Access your financial dashboard" : "Start managing your finances today"}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleAuth} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email</Label>
+                      <Input 
+                        id="email" 
+                        type="email" 
+                        placeholder="name@example.com" 
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="password">Password</Label>
+                      <Input 
+                        id="password" 
+                        type="password" 
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required 
+                      />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={authLoading}>
+                      {authLoading ? (
+                        <span className="animate-pulse">Processing...</span>
+                      ) : isLoginView ? (
+                        <>Log In <LogIn className="ml-2 h-4 w-4" /></>
+                      ) : (
+                        <>Create Account <UserPlus className="ml-2 h-4 w-4" /></>
+                      )}
+                    </Button>
+                    <div className="text-center">
+                      <Button 
+                        variant="link" 
+                        type="button" 
+                        onClick={() => setIsLoginView(!isLoginView)}
+                        className="text-sm"
+                      >
+                        {isLoginView ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+
               <ul className="space-y-3">
                 <li className="flex items-center gap-2 text-muted-foreground">
                   <CheckCircle2 className="h-5 w-5 text-green-500" /> Real-time updates
                 </li>
                 <li className="flex items-center gap-2 text-muted-foreground">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Google Authentication
+                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Secure Email Authentication
                 </li>
                 <li className="flex items-center gap-2 text-muted-foreground">
                   <CheckCircle2 className="h-5 w-5 text-green-500" /> Secure Cloud Storage
