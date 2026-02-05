@@ -19,11 +19,19 @@ interface TransactionListProps {
 }
 
 export function TransactionList({ transactions }: TransactionListProps) {
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      minimumFractionDigits: 0,
+    }).format(value);
+  };
+
   if (transactions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
-        <p>No transactions yet.</p>
-        <p className="text-sm">Start by adding your first income or expense.</p>
+        <p>Belum ada transaksi.</p>
+        <p className="text-sm">Mulai dengan menambahkan pemasukan atau pengeluaran pertama Anda.</p>
       </div>
     );
   }
@@ -56,12 +64,12 @@ export function TransactionList({ transactions }: TransactionListProps) {
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <span>{categoryInfo.name}</span>
                   <span>•</span>
-                  <span>{format(new Date(tx.date), "MMM d, yyyy")}</span>
+                  <span>{format(new Date(tx.date), "dd MMM yyyy")}</span>
                 </div>
               </div>
             </div>
             <div className={`text-right font-bold ${isIncome ? "text-green-600" : "text-destructive"}`}>
-              {isIncome ? "+" : "-"}${tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {isIncome ? "+" : "-"}{formatCurrency(tx.amount)}
             </div>
           </div>
         );

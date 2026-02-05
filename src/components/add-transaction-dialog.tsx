@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -28,13 +29,13 @@ import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 
 export const CATEGORIES = [
-  { id: "food", name: "Food & Dining", icon: Utensils },
-  { id: "transport", name: "Transportation", icon: Car },
-  { id: "salary", name: "Salary", icon: Banknote },
-  { id: "shopping", name: "Shopping", icon: ShoppingBag },
-  { id: "entertainment", name: "Entertainment", icon: Gamepad2 },
-  { id: "utilities", name: "Utilities", icon: Zap },
-  { id: "other", name: "Others", icon: MoreHorizontal },
+  { id: "food", name: "Makanan & Minuman", icon: Utensils },
+  { id: "transport", name: "Transportasi", icon: Car },
+  { id: "salary", name: "Gaji", icon: Banknote },
+  { id: "shopping", name: "Belanja", icon: ShoppingBag },
+  { id: "entertainment", name: "Hiburan", icon: Gamepad2 },
+  { id: "utilities", name: "Tagihan", icon: Zap },
+  { id: "other", name: "Lainnya", icon: MoreHorizontal },
 ];
 
 export function AddTransactionDialog() {
@@ -56,8 +57,8 @@ export function AddTransactionDialog() {
 
     if (!formData.amount || parseFloat(formData.amount) <= 0) {
       toast({
-        title: "Invalid Amount",
-        description: "Please enter an amount greater than zero.",
+        title: "Jumlah Tidak Valid",
+        description: "Harap masukkan jumlah yang lebih besar dari nol.",
         variant: "destructive",
       });
       return;
@@ -85,8 +86,8 @@ export function AddTransactionDialog() {
           date: new Date().toISOString().split("T")[0],
         });
         toast({
-          title: "Transaction Added",
-          description: "Your transaction has been saved successfully.",
+          title: "Transaksi Ditambahkan",
+          description: "Transaksi Anda telah berhasil disimpan.",
         });
       })
       .catch(async (error) => {
@@ -106,37 +107,36 @@ export function AddTransactionDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="rounded-full px-6 shadow-md">
-          <Plus className="mr-2 h-4 w-4" /> Add Transaction
+          <Plus className="mr-2 h-4 w-4" /> Tambah Transaksi
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>New Transaction</DialogTitle>
+          <DialogTitle>Transaksi Baru</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label>Type</Label>
+            <Label>Tipe</Label>
             <Select
               value={formData.type}
               onValueChange={(v) => setFormData({ ...formData, type: v })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder="Pilih tipe" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="income">Income</SelectItem>
-                <SelectItem value="expense">Expense</SelectItem>
+                <SelectItem value="income">Pemasukan</SelectItem>
+                <SelectItem value="expense">Pengeluaran</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="amount">Amount</Label>
+            <Label htmlFor="amount">Jumlah (Rp)</Label>
             <Input
               id="amount"
               type="number"
-              step="0.01"
-              placeholder="0.00"
+              placeholder="0"
               value={formData.amount}
               onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
               required
@@ -144,13 +144,13 @@ export function AddTransactionDialog() {
           </div>
 
           <div className="space-y-2">
-            <Label>Category</Label>
+            <Label>Kategori</Label>
             <Select
               value={formData.category}
               onValueChange={(v) => setFormData({ ...formData, category: v })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select category" />
+                <SelectValue placeholder="Pilih kategori" />
               </SelectTrigger>
               <SelectContent>
                 {CATEGORIES.map((cat) => (
@@ -166,17 +166,17 @@ export function AddTransactionDialog() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Description (Optional)</Label>
+            <Label htmlFor="description">Keterangan (Opsional)</Label>
             <Input
               id="description"
-              placeholder="Lunch at McDonald's"
+              placeholder="Contoh: Makan siang"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="date">Date</Label>
+            <Label htmlFor="date">Tanggal</Label>
             <Input
               id="date"
               type="date"
@@ -188,7 +188,7 @@ export function AddTransactionDialog() {
 
           <DialogFooter className="pt-4">
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Saving..." : "Save Transaction"}
+              {loading ? "Menyimpan..." : "Simpan Transaksi"}
             </Button>
           </DialogFooter>
         </form>
