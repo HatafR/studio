@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
@@ -8,7 +9,8 @@ import {
   createUserWithEmailAndPassword, 
   signOut 
 } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { doc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 interface AuthContextType {
@@ -39,8 +41,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch (error: any) {
       toast({
-        title: "Login Failed",
-        description: error.message || "Invalid email or password.",
+        title: "Login Gagal",
+        description: error.message || "Email atau kata sandi salah.",
         variant: "destructive",
       });
       throw error;
@@ -49,11 +51,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signup = async (email: string, pass: string) => {
     try {
-      await createUserWithEmailAndPassword(auth, email, pass);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+      const newUser = userCredential.user;
+      
+      // Fixed: Create initial user profile document in Firestore to match schema
+      await setDoc(doc(db, "users", newUser.uid), {
+        id: newUser.uid,
+        email: newUser.email,
+        name: email.split('@')[0],
+      });
+      
+      toast({
+        title: "Pendaftaran Berhasil",
+        description: "Akun Anda telah dibuat.",
+      });
     } catch (error: any) {
       toast({
-        title: "Registration Failed",
-        description: error.message || "Could not create account.",
+        title: "Pendaftaran Gagal",
+        description: error.message || "Tidak dapat membuat akun.",
         variant: "destructive",
       });
       throw error;

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -7,7 +8,7 @@ import { StatsCards } from "@/components/stats-cards";
 import { TransactionList, Transaction } from "@/components/transaction-list";
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { db } from "@/lib/firebase";
-import { collection, query, where, onSnapshot, orderBy } from "firebase/firestore";
+import { collection, query, onSnapshot, orderBy } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,12 +28,13 @@ export default function Home() {
   useEffect(() => {
     if (!user) {
       setTransactions([]);
+      setStats({ income: 0, expenses: 0 });
       return;
     }
 
+    // Fixed: Use user-specific subcollection path as per security rules
     const q = query(
-      collection(db, "transactions"),
-      where("userId", "==", user.uid),
+      collection(db, "users", user.uid, "transactions"),
       orderBy("date", "desc")
     );
 
@@ -55,6 +57,8 @@ export default function Home() {
 
       setTransactions(txs);
       setStats({ income: totalIncome, expenses: totalExpenses });
+    }, (error) => {
+      console.error("Error fetching transactions:", error);
     });
 
     return () => unsubscribe();

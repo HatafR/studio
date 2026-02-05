@@ -70,12 +70,14 @@ export function AddTransactionDialog() {
       type: formData.type,
       amount: parseFloat(formData.amount),
       category: formData.category,
-      description: formData.description || formData.category,
+      description: formData.description || CATEGORIES.find(c => c.id === formData.category)?.name || "Transaksi",
       date: formData.date,
       createdAt: serverTimestamp(),
     };
 
-    addDoc(collection(db, "transactions"), docData)
+    // Fixed: Use user-specific subcollection path to match security rules
+    const colPath = `users/${user.uid}/transactions`;
+    addDoc(collection(db, colPath), docData)
       .then(() => {
         setOpen(false);
         setFormData({
@@ -91,8 +93,9 @@ export function AddTransactionDialog() {
         });
       })
       .catch(async (error) => {
+        console.error("Firestore Error:", error);
         const permissionError = new FirestorePermissionError({
-          path: "transactions",
+          path: colPath,
           operation: "create",
           requestResourceData: docData,
         });
