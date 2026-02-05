@@ -1,0 +1,87 @@
+/**
+ * myUang Firestore Security Rules
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model. Every piece of data in the system
+ * is explicitly tied to a specific Firebase Authentication UID. Access is restricted such 
+ * that users can only read or write data that exists within their own designated document tree.
+ *
+ * Data Structure:
+ * The data is organized hierarchically to simplify authorization and maximize performance:
+ * - /users/{userId}: Stores individual user profile information.
+ * - /users/{userId}/transactions/{transactionId}: Stores financial records owned by that specific user.
+ *
+ * Key Security Decisions:
+ * 1. Private by Default: No data is publicly accessible. All operations require a valid Firebase Auth session.
+ * 2. Path-Based Authorization: By nesting transactions under the user document, we ensure that a 
+ *    user's access to their list of transactions is naturally restricted by the path itself.
+ * 3. Identity Consistency: We enforce that the 'userId' or 'id' fields within the document data 
+ *    always match the authenticated user's UID and the Firestore path parameter.
+ * 4. Prototyping Flexibility: While authorization is strictly enforced based on ownership, 
+ *    the specific schema of transaction categories, amounts, and descriptions is not 
+ *    validated here to allow for rapid UI/UX iteration.
+ *
+ * Denormalization for Authorization:
+ * Each transaction document includes a 'userId' field. This field is validated against the 
+ * parent path parameter and the user's auth token during creation and is rendered immutable 
+ * during updates to prevent data from being "orphaned" or moved between users.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /** Checks if the request is made by an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Verifies ownership and ensures the document exists for state-changing operations. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the User profile document. Allows users to manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) if auth.uid == 'user_123' and data.id == 'user_123'
+     * @deny (read) if auth.uid == 'user_abc' trying to access /users/user_xyz
+     * @principle Pattern 1 (Ownership) & Pattern 4 (Self-Creation).
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for user-specific transactions. Nested for automatic isolation.
+       * @path /users/{userId}/transactions/{transactionId}
+       * @allow (list) if auth.uid == 'user_123' fetching their own transactions.
+       * @deny (update) if trying to change the 'userId' field to another user.
+       * @principle Pattern 1 (Ownership) with relational integrity enforcement.
+       */
+      match /transactions/{transactionId} {
+        allow get, list: if isOwner(userId);
+        
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}
