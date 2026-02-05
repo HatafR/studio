@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -8,13 +7,14 @@ import { StatsCards } from "@/components/stats-cards";
 import { TransactionList, Transaction } from "@/components/transaction-list";
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { ExpenseChart } from "@/components/expense-chart";
+import { AIInsights } from "@/components/ai-insights";
 import { db } from "@/lib/firebase";
 import { collection, query, onSnapshot, orderBy } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Wallet, LogIn, ChevronRight, CheckCircle2, UserPlus } from "lucide-react";
+import { Wallet, LogIn, CheckCircle2, UserPlus } from "lucide-react";
 import Image from "next/image";
 
 export default function Home() {
@@ -201,12 +201,11 @@ export default function Home() {
             </div>
             
             <div className="grid gap-8">
-              {/* Expense Chart prominently at the top */}
-              <div className="w-full">
+              <div className="grid gap-8 md:grid-cols-2">
                 <ExpenseChart transactions={transactions} />
+                <AIInsights transactions={transactions} />
               </div>
               
-              {/* Stats Cards below the chart */}
               <div className="w-full">
                 <StatsCards income={stats.income} expenses={stats.expenses} />
               </div>
