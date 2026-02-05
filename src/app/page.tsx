@@ -7,6 +7,7 @@ import { DashboardHeader } from "@/components/dashboard-header";
 import { StatsCards } from "@/components/stats-cards";
 import { TransactionList, Transaction } from "@/components/transaction-list";
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
+import { ExpenseChart } from "@/components/expense-chart";
 import { db } from "@/lib/firebase";
 import { collection, query, onSnapshot, orderBy } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,6 @@ export default function Home() {
       return;
     }
 
-    // Fixed: Use user-specific subcollection path as per security rules
     const q = query(
       collection(db, "users", user.uid, "transactions"),
       orderBy("date", "desc")
@@ -199,7 +199,14 @@ export default function Home() {
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-muted-foreground">Overview</h2>
             </div>
-            <StatsCards income={stats.income} expenses={stats.expenses} />
+            <div className="grid gap-8 md:grid-cols-3">
+              <div className="md:col-span-2">
+                <StatsCards income={stats.income} expenses={stats.expenses} />
+              </div>
+              <div className="md:col-span-1">
+                <ExpenseChart transactions={transactions} />
+              </div>
+            </div>
           </section>
 
           <section>
