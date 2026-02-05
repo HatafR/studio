@@ -194,24 +194,28 @@ export default function Home() {
       <DashboardHeader />
       
       <main className="container mx-auto px-4 py-8 max-w-5xl">
-        <div className="flex flex-col gap-8">
-          <section>
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-muted-foreground">Overview</h2>
+        <div className="flex flex-col gap-10">
+          <section className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-muted-foreground">Ringkasan Keuangan</h2>
             </div>
-            <div className="grid gap-8 md:grid-cols-3">
-              <div className="md:col-span-2">
-                <StatsCards income={stats.income} expenses={stats.expenses} />
-              </div>
-              <div className="md:col-span-1">
+            
+            <div className="grid gap-8">
+              {/* Expense Chart prominently at the top */}
+              <div className="w-full">
                 <ExpenseChart transactions={transactions} />
+              </div>
+              
+              {/* Stats Cards below the chart */}
+              <div className="w-full">
+                <StatsCards income={stats.income} expenses={stats.expenses} />
               </div>
             </div>
           </section>
 
           <section>
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-muted-foreground">Recent Transactions</h2>
+              <h2 className="text-xl font-bold text-muted-foreground">Transaksi Terakhir</h2>
               <AddTransactionDialog />
             </div>
             <div className="rounded-2xl bg-secondary/10 p-2 sm:p-4">
