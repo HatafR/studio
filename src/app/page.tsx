@@ -8,6 +8,7 @@ import { StatsCards } from "@/components/stats-cards";
 import { TransactionList, Transaction } from "@/components/transaction-list";
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { ExpenseChart } from "@/components/expense-chart";
+import { SpendingTrendChart } from "@/components/spending-trend-chart";
 import { AIInsights } from "@/components/ai-insights";
 import { BudgetTracker } from "@/components/budget-tracker";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
@@ -219,11 +220,11 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <DashboardHeader />
       
-      <main className="container mx-auto px-4 py-8 max-w-5xl">
+      <main className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="flex flex-col gap-10">
           <section className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h2 className="text-xl font-bold text-muted-foreground">Ringkasan Keuangan</h2>
+              <h2 className="text-xl font-bold text-muted-foreground">Dashboard Keuangan</h2>
               <div className="flex items-center gap-3">
                 <Button variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2">
                   <Download className="h-4 w-4" /> Ekspor
@@ -246,21 +247,26 @@ export default function Home() {
               </div>
             </div>
             
-            <div className="grid gap-8">
-              <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                <div className="lg:col-span-1">
+            <div className="grid gap-6">
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                <div className="md:col-span-2">
+                  <SpendingTrendChart transactions={rawTransactions || []} selectedMonth={selectedMonth} />
+                </div>
+                <div className="md:col-span-1">
                   <ExpenseChart transactions={rawTransactions || []} />
                 </div>
-                <div className="lg:col-span-1">
+                <div className="md:col-span-1">
                   <BudgetTracker currentExpenses={stats.expenses} />
-                </div>
-                <div className="lg:col-span-1">
-                  <AIInsights transactions={rawTransactions || []} />
                 </div>
               </div>
               
-              <div className="w-full">
-                <StatsCards income={stats.income} expenses={stats.expenses} />
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="md:col-span-2">
+                  <StatsCards income={stats.income} expenses={stats.expenses} />
+                </div>
+                <div className="md:col-span-1">
+                  <AIInsights transactions={rawTransactions || []} />
+                </div>
               </div>
             </div>
           </section>
