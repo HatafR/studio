@@ -11,8 +11,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { PiggyBank, Edit3, AlertCircle } from "lucide-react";
 import { useAuth } from "./auth-context";
 import { db } from "@/lib/firebase";
-import { doc, onSnapshot, updateDoc } from "firebase/firestore";
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 interface BudgetTrackerProps {
   currentExpenses: number;
@@ -24,34 +26,59 @@ export function BudgetTracker({ currentExpenses }: BudgetTrackerProps) {
   const [budget, setBudget] = useState<number>(0);
   const [newBudget, setNewBudget] = useState("");
   const [open, setOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     const unsubscribe = onSnapshot(doc(db, "users", user.uid), (doc) => {
       if (doc.exists()) {
-        setBudget(doc.data().monthlyBudget || 0);
+        const data = doc.data();
+        setBudget(data.monthlyBudget || 0);
+        setNewBudget(data.monthlyBudget?.toString() || "");
       }
     });
     return () => unsubscribe();
   }, [user]);
 
-  const handleUpdateBudget = async () => {
+  const handleUpdateBudget = () => {
     if (!user) return;
     const amount = parseFloat(newBudget);
-    if (isNaN(amount) || amount < 0) return;
-
-    try {
-      await updateDoc(doc(db, "users", user.uid), {
-        monthlyBudget: amount
-      });
-      setOpen(false);
+    if (isNaN(amount) || amount < 0) {
       toast({
-        title: "Anggaran Diperbarui",
-        description: `Batas pengeluaran bulanan Anda kini Rp ${amount.toLocaleString('id-ID')}`,
+        title: "Input Tidak Valid",
+        description: "Harap masukkan angka yang valid untuk anggaran.",
+        variant: "destructive",
       });
-    } catch (error) {
-      console.error("Failed to update budget", error);
+      return;
     }
+
+    setIsSaving(true);
+    const docRef = doc(db, "users", user.uid);
+    const updateData = { 
+      monthlyBudget: amount,
+      id: user.uid // Memastikan ID tetap ada untuk memenuhi security rules
+    };
+
+    setDoc(docRef, updateData, { merge: true })
+      .then(() => {
+        setOpen(false);
+        toast({
+          title: "Anggaran Diperbarui",
+          description: `Batas pengeluaran bulanan Anda kini Rp ${amount.toLocaleString('id-ID')}`,
+        });
+      })
+      .catch(async (error) => {
+        console.error("Failed to update budget", error);
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'update',
+          requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsSaving(false);
+      });
   };
 
   const percentage = budget > 0 ? Math.min((currentExpenses / budget) * 100, 100) : 0;
@@ -66,7 +93,7 @@ export function BudgetTracker({ currentExpenses }: BudgetTrackerProps) {
   };
 
   return (
-    <Card className="border-none bg-secondary/20">
+    <Card className="border-none bg-secondary/20 h-full">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -96,7 +123,9 @@ export function BudgetTracker({ currentExpenses }: BudgetTrackerProps) {
                 </div>
               </div>
               <DialogFooter>
-                <Button onClick={handleUpdateBudget}>Simpan Perubahan</Button>
+                <Button onClick={handleUpdateBudget} disabled={isSaving}>
+                  {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -119,7 +148,6 @@ export function BudgetTracker({ currentExpenses }: BudgetTrackerProps) {
             <Progress 
               value={percentage} 
               className={`h-2 ${isOverBudget ? "bg-destructive/20" : ""}`}
-              // Custom coloring via inline style or logic if needed, but primary is default
             />
             <p className="text-xs text-muted-foreground text-right italic">
               Sisa: {formatCurrency(Math.max(0, budget - currentExpenses))}
