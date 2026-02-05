@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -160,62 +159,77 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <DashboardHeader />
       <main className="container mx-auto px-4 py-8 max-w-6xl">
-        <div className="flex flex-col gap-8">
-          <section className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h2 className="text-xl font-bold text-muted-foreground">Dashboard Keuangan</h2>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={handleExport} className="h-9 gap-2"><Download className="h-4 w-4" /> Ekspor</Button>
-                <div className="flex items-center gap-2 bg-secondary/10 px-3 py-1.5 rounded-md border text-sm">
-                  <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                  <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                    <SelectTrigger className="w-[140px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0">
-                      <SelectValue placeholder="Pilih Bulan" />
-                    </SelectTrigger>
-                    <SelectContent>{generateMonthOptions().map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent>
-                  </Select>
-                </div>
+        <div className="flex flex-col gap-10">
+          
+          {/* Header Dashboard & Filter */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Ringkasan Keuangan</h1>
+              <p className="text-muted-foreground">Kelola anggaran dan pantau pengeluaran Anda dengan cerdas.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2"><Download className="h-4 w-4" /> Ekspor CSV</Button>
+              <div className="flex items-center gap-2 bg-card px-3 py-2 rounded-lg border shadow-sm">
+                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                  <SelectTrigger className="w-[150px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0 font-medium">
+                    <SelectValue placeholder="Pilih Bulan" />
+                  </SelectTrigger>
+                  <SelectContent>{generateMonthOptions().map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent>
+                </Select>
               </div>
             </div>
-            
-            <div className="grid gap-6">
-              <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
-                <div className="md:col-span-2"><SpendingTrendChart transactions={rawTransactions || []} selectedMonth={selectedMonth} /></div>
-                <div className="md:col-span-1"><ExpenseChart transactions={rawTransactions || []} /></div>
-                <div className="md:col-span-1 lg:hidden xl:block"><BudgetTracker currentExpenses={stats.expenses} /></div>
-              </div>
-              
-              <div className="grid gap-6 md:grid-cols-4">
-                <div className="md:col-span-2"><StatsCards income={stats.income} expenses={stats.expenses} /></div>
-                <div className="md:col-span-1"><SavingsGoals /></div>
-                <div className="md:col-span-1"><AIInsights transactions={rawTransactions || []} /></div>
-              </div>
-            </div>
-          </section>
+          </div>
 
-          <section className="space-y-6">
+          {/* Statistik Utama */}
+          <StatsCards income={stats.income} expenses={stats.expenses} />
+
+          {/* Visualisasi Utama */}
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <SpendingTrendChart transactions={rawTransactions || []} selectedMonth={selectedMonth} />
+            </div>
+            <div className="lg:col-span-1">
+              <ExpenseChart transactions={rawTransactions || []} />
+            </div>
+          </div>
+
+          {/* Perencanaan & Insights */}
+          <div className="grid gap-6 md:grid-cols-3">
+            <BudgetTracker currentExpenses={stats.expenses} />
+            <SavingsGoals />
+            <AIInsights transactions={rawTransactions || []} />
+          </div>
+
+          {/* Detail Transaksi */}
+          <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h2 className="text-xl font-bold text-muted-foreground">Daftar Transaksi</h2>
-                <p className="text-sm text-muted-foreground">Menampilkan {filteredTransactions.length} transaksi</p>
+              <div>
+                <h2 className="text-xl font-bold">Riwayat Transaksi</h2>
+                <p className="text-sm text-muted-foreground">Lihat detail aliran uang Anda</p>
               </div>
               <div className="flex items-center gap-3">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input placeholder="Cari..." className="pl-9 w-[180px] sm:w-[250px]" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                <div className="relative group">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input 
+                    placeholder="Cari transaksi..." 
+                    className="pl-9 w-full sm:w-[250px] bg-card border-muted-foreground/20 focus:border-primary transition-all" 
+                    value={searchQuery} 
+                    onChange={(e) => setSearchQuery(e.target.value)} 
+                  />
                 </div>
                 <AddTransactionDialog />
               </div>
             </div>
-            <div className="rounded-2xl bg-secondary/5 border p-2 sm:p-4">
+            <div className="rounded-2xl bg-card border shadow-sm p-4">
               {isTransactionsLoading ? (
-                <div className="flex flex-col items-center justify-center py-12 gap-4">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-                  <p className="text-sm text-muted-foreground">Memuat transaksi...</p>
+                <div className="flex flex-col items-center justify-center py-20 gap-4">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+                  <p className="text-sm font-medium text-muted-foreground">Menarik data transaksi...</p>
                 </div>
               ) : <TransactionList transactions={filteredTransactions} />}
             </div>
-          </section>
+          </div>
         </div>
       </main>
     </div>
