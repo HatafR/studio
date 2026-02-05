@@ -1,8 +1,9 @@
 
 "use client";
 
-import { CATEGORIES } from "./add-transaction-dialog";
-import { MoreHorizontal, Trash2, SearchX } from "lucide-react";
+import React, { useState } from "react";
+import { CATEGORIES, AddTransactionDialog } from "./add-transaction-dialog";
+import { MoreHorizontal, Trash2, Edit2, SearchX } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -26,6 +27,7 @@ interface TransactionListProps {
 
 export function TransactionList({ transactions }: TransactionListProps) {
   const { user } = useAuth();
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -48,9 +50,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
           <SearchX className="h-12 w-12 text-muted-foreground/50" />
         </div>
         <h3 className="text-lg font-semibold text-foreground">Tidak Ada Transaksi</h3>
-        <p className="text-sm max-w-[250px] mx-auto mt-1">
-          Belum ada transaksi ditemukan untuk pencarian atau periode ini.
-        </p>
+        <p className="text-sm max-w-[250px] mx-auto mt-1">Belum ada transaksi ditemukan untuk pencarian atau periode ini.</p>
       </div>
     );
   }
@@ -73,7 +73,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
             <div className="flex items-center gap-4">
               <div
                 className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors ${
-                  isIncome ? "bg-green-100 text-green-600" : "bg-blue-100 text-primary"
+                  isIncome ? "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400" : "bg-blue-100 text-primary dark:bg-blue-900/30 dark:text-blue-400"
                 }`}
               >
                 <Icon className="h-6 w-6" />
@@ -88,21 +88,28 @@ export function TransactionList({ transactions }: TransactionListProps) {
               </div>
             </div>
             <div className="flex items-center gap-2 sm:gap-4">
-              <div className={`text-right font-bold text-sm sm:text-base ${isIncome ? "text-green-600" : "text-destructive"}`}>
+              <div className={`text-right font-bold text-sm sm:text-base ${isIncome ? "text-green-600 dark:text-green-400" : "text-destructive dark:text-red-400"}`}>
                 {isIncome ? "+" : "-"}{formatCurrency(tx.amount)}
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleDelete(tx.id)}
-                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all h-8 w-8"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex opacity-0 group-hover:opacity-100 transition-all">
+                <Button variant="ghost" size="icon" onClick={() => setEditingTransaction(tx)} className="text-muted-foreground hover:text-primary h-8 w-8">
+                  <Edit2 className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => handleDelete(tx.id)} className="text-muted-foreground hover:text-destructive h-8 w-8">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         );
       })}
+
+      <AddTransactionDialog 
+        transaction={editingTransaction} 
+        open={!!editingTransaction} 
+        onOpenChange={(open) => { if(!open) setEditingTransaction(null); }}
+        onClose={() => setEditingTransaction(null)} 
+      />
     </div>
   );
 }

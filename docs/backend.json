@@ -11,10 +11,6 @@
           "type": "string",
           "description": "Unique identifier for the User entity."
         },
-        "googleId": {
-          "type": "string",
-          "description": "The user's Google ID, obtained from Google Authentication."
-        },
         "email": {
           "type": "string",
           "description": "The user's email address.",
@@ -46,11 +42,11 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Transaction)"
+          "description": "Reference to User."
         },
         "type": {
           "type": "string",
-          "description": "The type of transaction (e.g., income, expense)."
+          "description": "The type of transaction (income, expense)."
         },
         "amount": {
           "type": "number",
@@ -58,7 +54,7 @@
         },
         "category": {
           "type": "string",
-          "description": "The category of the transaction (e.g., food, transportation)."
+          "description": "The category of the transaction."
         },
         "date": {
           "type": "string",
@@ -78,6 +74,21 @@
         "category",
         "date"
       ]
+    },
+    "SavingsGoal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavingsGoal",
+      "type": "object",
+      "description": "Represents a financial goal the user is saving for.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "deadline": { "type": "string", "format": "date" }
+      },
+      "required": ["id", "userId", "title", "targetAmount", "currentAmount"]
     }
   },
   "auth": {
@@ -92,36 +103,24 @@
         "path": "/users/{userId}",
         "definition": {
           "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profile data including budget settings.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "Stores user profile data."
         }
       },
       {
         "path": "/users/{userId}/transactions/{transactionId}",
         "definition": {
           "entityName": "Transaction",
-          "schema": {
-            "$ref": "#/backend/entities/Transaction"
-          },
-          "description": "Stores transaction data for a specific user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user who owns the transaction."
-            },
-            {
-              "name": "transactionId",
-              "description": "The unique identifier for the transaction."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/Transaction" },
+          "description": "Stores transaction data."
+        }
+      },
+      {
+        "path": "/users/{userId}/savings_goals/{goalId}",
+        "definition": {
+          "entityName": "SavingsGoal",
+          "schema": { "$ref": "#/backend/entities/SavingsGoal" },
+          "description": "Stores user savings goals."
         }
       }
     ]
