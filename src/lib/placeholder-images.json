@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-finance",
+      "description": "Clean minimalist finance illustration",
+      "imageUrl": "https://images.unsplash.com/photo-1642106520907-a7e77f7738ea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtaW5pbWFsaXN0JTIwZmluYW5jZXxlbnwwfHx8fDE3NzAyNTcwMTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minimalist finance"
+    }
+  ]
 }
