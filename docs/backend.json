@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -22,11 +23,14 @@
         "name": {
           "type": "string",
           "description": "The user's display name."
+        },
+        "monthlyBudget": {
+          "type": "number",
+          "description": "The user's self-imposed monthly spending limit."
         }
       },
       "required": [
         "id",
-        "googleId",
         "email"
       ]
     },
@@ -91,11 +95,11 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profile data. The 'userId' parameter identifies the user's document, ensuring that each user has their own dedicated space for profile information.",
+          "description": "Stores user profile data including budget settings.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+              "description": "The unique identifier for the user."
             }
           ]
         }
@@ -107,7 +111,7 @@
           "schema": {
             "$ref": "#/backend/entities/Transaction"
           },
-          "description": "Stores transaction data for a specific user. Transactions are nested under the user's document to ensure data isolation and easy retrieval of a user's transactions. The 'userId' parameter identifies the user, and the 'transactionId' is the unique identifier for the transaction.",
+          "description": "Stores transaction data for a specific user.",
           "params": [
             {
               "name": "userId",
@@ -120,7 +124,6 @@
           ]
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure data security, real-time updates, and efficient data retrieval for the myUang application. The primary focus is on isolating user data and enforcing strict access control.  Authorization Independence is achieved by storing transactions under the `/users/{userId}/transactions/{transactionId}` path, ensuring that all transactions are scoped to a specific user, and rules can be written to limit access to the user identified by `request.auth.uid`. QAPs are supported, as listing transactions is always scoped to the user ID. This prevents unauthorized access to other users' data and allows for efficient querying and filtering of transactions based on user ID. By isolating transactions within user-specific collections, the data model avoids the need for complex authorization rules that would require retrieving parent document data, thus adhering to the principle of Authorization Independence."
+    ]
   }
 }

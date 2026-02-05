@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -8,14 +9,17 @@ import { TransactionList, Transaction } from "@/components/transaction-list";
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { ExpenseChart } from "@/components/expense-chart";
 import { AIInsights } from "@/components/ai-insights";
+import { BudgetTracker } from "@/components/budget-tracker";
 import { db } from "@/lib/firebase";
-import { collection, query, onSnapshot, orderBy } from "firebase/firestore";
+import { collection, query, onSnapshot, orderBy, where } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Wallet, LogIn, CheckCircle2, UserPlus } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Wallet, LogIn, CheckCircle2, UserPlus, Calendar as CalendarIcon } from "lucide-react";
 import Image from "next/image";
+import { startOfMonth, endOfMonth, format } from "date-fns";
 
 export default function Home() {
   const { user, loading, login, signup } = useAuth();
@@ -25,6 +29,9 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
+  
+  // Filtering states
+  const [selectedMonth, setSelectedMonth] = useState(format(new Date(), "yyyy-MM"));
 
   useEffect(() => {
     if (!user) {
@@ -33,8 +40,14 @@ export default function Home() {
       return;
     }
 
+    const [year, month] = selectedMonth.split("-").map(Number);
+    const startDate = format(new Date(year, month - 1, 1), "yyyy-MM-dd");
+    const endDate = format(new Date(year, month, 0), "yyyy-MM-dd");
+
     const q = query(
       collection(db, "users", user.uid, "transactions"),
+      where("date", ">=", startDate),
+      where("date", "<=", endDate),
       orderBy("date", "desc")
     );
 
@@ -62,7 +75,7 @@ export default function Home() {
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, selectedMonth]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,6 +91,19 @@ export default function Home() {
     } finally {
       setAuthLoading(false);
     }
+  };
+
+  const generateMonthOptions = () => {
+    const options = [];
+    const now = new Date();
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      options.push({
+        value: format(d, "yyyy-MM"),
+        label: format(d, "MMMM yyyy")
+      });
+    }
+    return options;
   };
 
   if (loading) {
@@ -106,14 +132,14 @@ export default function Home() {
                 <span className="text-foreground">Made Simple.</span>
               </h1>
               <p className="text-xl text-muted-foreground">
-                Track your spending, monitor your income, and achieve your financial goals with our clean and minimalist dashboard.
+                Pantau pengeluaran, monitor pendapatan, dan capai tujuan finansial Anda dengan dashboard yang bersih dan minimalis.
               </p>
               
               <Card className="border-none bg-secondary/20 shadow-none">
                 <CardHeader>
-                  <CardTitle>{isLoginView ? "Sign In" : "Create Account"}</CardTitle>
+                  <CardTitle>{isLoginView ? "Masuk" : "Buat Akun"}</CardTitle>
                   <CardDescription>
-                    {isLoginView ? "Access your financial dashboard" : "Start managing your finances today"}
+                    {isLoginView ? "Akses dashboard keuangan Anda" : "Mulai kelola keuangan Anda hari ini"}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -123,7 +149,7 @@ export default function Home() {
                       <Input 
                         id="email" 
                         type="email" 
-                        placeholder="name@example.com" 
+                        placeholder="nama@contoh.com" 
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required 
@@ -141,11 +167,11 @@ export default function Home() {
                     </div>
                     <Button type="submit" className="w-full" disabled={authLoading}>
                       {authLoading ? (
-                        <span className="animate-pulse">Processing...</span>
+                        <span className="animate-pulse">Memproses...</span>
                       ) : isLoginView ? (
                         <>Log In <LogIn className="ml-2 h-4 w-4" /></>
                       ) : (
-                        <>Create Account <UserPlus className="ml-2 h-4 w-4" /></>
+                        <>Daftar Sekarang <UserPlus className="ml-2 h-4 w-4" /></>
                       )}
                     </Button>
                     <div className="text-center">
@@ -155,7 +181,7 @@ export default function Home() {
                         onClick={() => setIsLoginView(!isLoginView)}
                         className="text-sm"
                       >
-                        {isLoginView ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
+                        {isLoginView ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}
                       </Button>
                     </div>
                   </form>
@@ -164,13 +190,13 @@ export default function Home() {
 
               <ul className="space-y-3">
                 <li className="flex items-center gap-2 text-muted-foreground">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Real-time updates
+                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Pembaruan Real-time
                 </li>
                 <li className="flex items-center gap-2 text-muted-foreground">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Secure Email Authentication
+                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Autentikasi Email Aman
                 </li>
                 <li className="flex items-center gap-2 text-muted-foreground">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Secure Cloud Storage
+                  <CheckCircle2 className="h-5 w-5 text-green-500" /> Sistem Anggaran Pintar
                 </li>
               </ul>
             </div>
@@ -196,14 +222,36 @@ export default function Home() {
       <main className="container mx-auto px-4 py-8 max-w-5xl">
         <div className="flex flex-col gap-10">
           <section className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h2 className="text-xl font-bold text-muted-foreground">Ringkasan Keuangan</h2>
+              <div className="flex items-center gap-3">
+                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                  <SelectTrigger className="w-[180px] bg-secondary/10 border-none">
+                    <SelectValue placeholder="Pilih Bulan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {generateMonthOptions().map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             
             <div className="grid gap-8">
-              <div className="grid gap-8 md:grid-cols-2">
-                <ExpenseChart transactions={transactions} />
-                <AIInsights transactions={transactions} />
+              <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                <div className="lg:col-span-1">
+                  <ExpenseChart transactions={transactions} />
+                </div>
+                <div className="lg:col-span-1">
+                  <BudgetTracker currentExpenses={stats.expenses} />
+                </div>
+                <div className="lg:col-span-1">
+                  <AIInsights transactions={transactions} />
+                </div>
               </div>
               
               <div className="w-full">
@@ -213,7 +261,7 @@ export default function Home() {
           </section>
 
           <section>
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h2 className="text-xl font-bold text-muted-foreground">Transaksi Terakhir</h2>
               <AddTransactionDialog />
             </div>
