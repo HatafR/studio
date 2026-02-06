@@ -41,7 +41,8 @@ import {
   Target,
   FileText,
   FileDown,
-  Calendar
+  Calendar,
+  Languages
 } from "lucide-react";
 import Image from "next/image";
 import { format, parseISO } from "date-fns";
@@ -51,7 +52,7 @@ import { useLanguage } from "@/components/language-context";
 
 export default function Home() {
   const { user, loading, login, signup } = useAuth();
-  const { t, language } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   const firestore = useFirestore();
   
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), "yyyy-MM"));
@@ -255,10 +256,29 @@ export default function Home() {
               </div>
               <span className="font-headline text-2xl font-bold tracking-tight text-primary">{t.appName}</span>
             </div>
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden md:flex items-center gap-6">
               <a href="#features" className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">{language === 'id' ? 'Fitur' : 'Features'}</a>
               <a href="#how-it-works" className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">{language === 'id' ? 'Cara Kerja' : 'How it Works'}</a>
+              
               <div className="h-4 w-px bg-border mx-2"></div>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="gap-2 font-semibold">
+                    <Languages className="h-4 w-4" />
+                    {language === 'id' ? 'Bahasa' : 'Language'}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setLanguage('id')} className={language === 'id' ? 'bg-primary/10 font-bold' : ''}>
+                    Bahasa Indonesia
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? 'bg-primary/10 font-bold' : ''}>
+                    English
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               <Button variant="ghost" size="sm" className="font-semibold" onClick={() => { setIsLoginView(true); scrollToAuth(); }}>{t.login}</Button>
               <Button size="sm" className="rounded-full shadow-lg shadow-primary/20 font-bold px-6" onClick={() => { setIsLoginView(false); scrollToAuth(); }}>{language === 'id' ? 'Daftar Gratis' : 'Sign Up Free'}</Button>
             </nav>
