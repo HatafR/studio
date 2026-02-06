@@ -5,7 +5,8 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-context";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, Wallet, Sun, Moon } from "lucide-react";
+import { LogOut, Wallet, Sun, Moon, Languages } from "lucide-react";
+import { useLanguage } from "@/components/language-context";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +18,7 @@ import {
 
 export function DashboardHeader() {
   const { user, logout } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -41,11 +43,28 @@ export function DashboardHeader() {
             <Wallet className="h-6 w-6" />
           </div>
           <span className="font-headline text-2xl font-bold tracking-tight text-primary">
-            myUang
+            {t.appName}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Language Toggle */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Languages className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setLanguage('id')} className={language === 'id' ? 'bg-primary/10 font-bold' : ''}>
+                Bahasa Indonesia
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? 'bg-primary/10 font-bold' : ''}>
+                English
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Button variant="ghost" size="icon" onClick={toggleTheme} className="mr-2">
             {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
           </Button>
@@ -72,7 +91,7 @@ export function DashboardHeader() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                  <span>{t.logout}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

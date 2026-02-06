@@ -3,17 +3,19 @@
 
 import React, { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Sparkles, RefreshCw, Lightbulb, Volume2, VolumeX, BrainCircuit } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RefreshCw, Lightbulb, Volume2, VolumeX, BrainCircuit, Sparkles } from "lucide-react";
 import { getFinancialInsights, FinancialInsightsOutput } from "@/ai/flows/financial-insights";
 import { textToSpeech } from "@/ai/flows/tts-flow";
 import { Transaction } from "./transaction-list";
+import { useLanguage } from "./language-context";
 
 interface AIInsightsProps {
   transactions: Transaction[];
 }
 
 export function AIInsights({ transactions }: AIInsightsProps) {
+  const { t, language } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [insights, setInsights] = useState<FinancialInsightsOutput | null>(null);
@@ -29,7 +31,8 @@ export function AIInsights({ transactions }: AIInsightsProps) {
           amount: tx.amount,
           category: tx.category,
           description: tx.description
-        }))
+        })),
+        language: language === 'id' ? 'Indonesian' : 'English'
       });
       setInsights(result);
     } catch (error) {
@@ -51,7 +54,10 @@ export function AIInsights({ transactions }: AIInsightsProps) {
     setIsSpeaking(true);
     try {
       const textToRead = `${insights.summary}. ${insights.advice.join(". ")}`;
-      const { media } = await textToSpeech(textToRead);
+      const { media } = await textToSpeech({ 
+        text: textToRead,
+        language: language === 'id' ? 'Indonesian' : 'English'
+      });
       
       if (audioRef.current) {
         audioRef.current.src = media;
@@ -79,27 +85,15 @@ export function AIInsights({ transactions }: AIInsightsProps) {
             <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
               <BrainCircuit className="h-5 w-5" />
             </div>
-            <CardTitle className="text-base font-bold">AI Smart Advisor</CardTitle>
+            <CardTitle className="text-base font-bold">{t.aiSmartAdvisor}</CardTitle>
           </div>
           <div className="flex gap-1">
             {insights && (
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={playTTS} 
-                disabled={loading}
-                className={`h-8 w-8 rounded-full ${isSpeaking ? "text-primary bg-primary/10 animate-pulse" : ""}`}
-              >
+              <Button variant="ghost" size="icon" onClick={playTTS} disabled={loading} className={`h-8 w-8 rounded-full ${isSpeaking ? "text-primary animate-pulse" : ""}`}>
                 {isSpeaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
               </Button>
             )}
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={generateInsights} 
-              disabled={loading}
-              className="h-8 w-8 rounded-full hover:bg-primary/10 hover:text-primary transition-colors"
-            >
+            <Button variant="ghost" size="icon" onClick={generateInsights} disabled={loading} className="h-8 w-8 rounded-full">
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
           </div>
@@ -116,12 +110,12 @@ export function AIInsights({ transactions }: AIInsightsProps) {
             </div>
             
             <div className="space-y-3">
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Saran Finansial:</p>
+              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t.aiAdvice}:</p>
               <ul className="space-y-3">
                 {insights.advice.map((item, i) => (
-                  <li key={i} className="flex gap-3 text-[11px] leading-snug text-muted-foreground bg-muted/20 p-2.5 rounded-xl border border-border/50 transition-all hover:border-primary/30">
-                    <div className="h-5 w-5 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center shrink-0">
-                      <Lightbulb className="h-3 w-3 text-yellow-600 dark:text-yellow-400" />
+                  <li key={i} className="flex gap-3 text-[11px] leading-snug text-muted-foreground bg-muted/20 p-2.5 rounded-xl border border-border/50">
+                    <div className="h-5 w-5 rounded-full bg-yellow-100 flex items-center justify-center shrink-0">
+                      <Lightbulb className="h-3 w-3 text-yellow-600" />
                     </div>
                     <span>{item}</span>
                   </li>
@@ -135,11 +129,10 @@ export function AIInsights({ transactions }: AIInsightsProps) {
               <Sparkles className="h-8 w-8 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-bold">Dapatkan Insight Cerdas</p>
-              <p className="text-[11px] text-muted-foreground max-w-[200px]">AI akan menganalisis pola belanja Anda dan memberikan tips penghematan.</p>
+              <p className="text-sm font-bold">{language === 'id' ? 'Dapatkan Insight Cerdas' : 'Get Smart Insights'}</p>
             </div>
-            <Button size="sm" className="rounded-full px-8 shadow-lg shadow-primary/20" onClick={generateInsights} disabled={loading}>
-              Analisis Transaksi
+            <Button size="sm" className="rounded-full px-8" onClick={generateInsights} disabled={loading}>
+              {t.aiAnalysis}
             </Button>
           </div>
         )}

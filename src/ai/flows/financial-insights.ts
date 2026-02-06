@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Flow AI untuk memberikan saran keuangan berdasarkan riwayat transaksi.
@@ -13,11 +14,12 @@ const FinancialInsightsInputSchema = z.object({
     category: z.string(),
     description: z.string(),
   })),
+  language: z.string().default('Indonesian'),
 });
 
 const FinancialInsightsOutputSchema = z.object({
-  advice: z.array(z.string()).describe('Tiga saran keuangan singkat dan praktis.'),
-  summary: z.string().describe('Ringkasan singkat kondisi keuangan saat ini.'),
+  advice: z.array(z.string()).describe('Three short and practical financial tips.'),
+  summary: z.string().describe('Short summary of the current financial condition.'),
 });
 
 export type FinancialInsightsInput = z.infer<typeof FinancialInsightsInputSchema>;
@@ -31,13 +33,14 @@ const prompt = ai.definePrompt({
   name: 'financialInsightsPrompt',
   input: { schema: FinancialInsightsInputSchema },
   output: { schema: FinancialInsightsOutputSchema },
-  prompt: `Anda adalah asisten keuangan pribadi yang cerdas. 
-Berdasarkan riwayat transaksi berikut:
+  prompt: `You are a smart personal financial assistant.
+Based on the following transaction history:
 {{#each transactions}}
-- {{type}}: Rp {{amount}} (Kategori: {{category}}, Ket: {{description}})
+- {{type}}: Rp {{amount}} (Category: {{category}}, Desc: {{description}})
 {{/each}}
 
-Berikan analisis singkat tentang kondisi keuangan mereka dan 3 saran praktis untuk menghemat uang atau mengelola keuangan lebih baik dalam bahasa Indonesia yang santai tapi profesional.`,
+Provide a brief analysis of their financial condition and 3 practical tips to save money or manage finances better.
+Respond in {{{language}}}. Use a casual but professional tone.`,
 });
 
 const financialInsightsFlow = ai.defineFlow(

@@ -9,16 +9,19 @@ import { z } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import wav from 'wav';
 
-const TTSInputSchema = z.string().describe('Teks yang akan diubah menjadi suara.');
+const TTSInputSchema = z.object({
+  text: z.string(),
+  language: z.string().default('Indonesian'),
+});
 const TTSOutputSchema = z.object({
-  media: z.string().describe('Data URI audio dalam format WAV.'),
+  media: z.string().describe('Data URI audio in WAV format.'),
 });
 
 export type TTSInput = z.infer<typeof TTSInputSchema>;
 export type TTSOutput = z.infer<typeof TTSOutputSchema>;
 
-export async function textToSpeech(text: string): Promise<TTSOutput> {
-  return ttsFlow(text);
+export async function textToSpeech(input: TTSInput): Promise<TTSOutput> {
+  return ttsFlow(input);
 }
 
 const ttsFlow = ai.defineFlow(
@@ -27,7 +30,7 @@ const ttsFlow = ai.defineFlow(
     inputSchema: TTSInputSchema,
     outputSchema: TTSOutputSchema,
   },
-  async (text) => {
+  async (input) => {
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {
@@ -38,11 +41,11 @@ const ttsFlow = ai.defineFlow(
           },
         },
       },
-      prompt: `Tolong bacakan saran keuangan berikut dengan nada yang ramah dan membantu: ${text}`,
+      prompt: `Please read the following financial advice in a friendly and helpful tone in ${input.language}: ${input.text}`,
     });
 
     if (!media) {
-      throw new Error('Gagal menghasilkan audio dari AI.');
+      throw new Error('Failed to generate audio.');
     }
 
     const audioBuffer = Buffer.from(

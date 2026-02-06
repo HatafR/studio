@@ -1,7 +1,9 @@
+
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowUpCircle, ArrowDownCircle, Wallet, TrendingUp } from "lucide-react";
+import { useLanguage } from "./language-context";
 
 interface StatsCardsProps {
   income: number;
@@ -9,6 +11,7 @@ interface StatsCardsProps {
 }
 
 export function StatsCards({ income, expenses }: StatsCardsProps) {
+  const { t } = useLanguage();
   const balance = income - expenses;
 
   const formatCurrency = (value: number) => {
@@ -29,7 +32,7 @@ export function StatsCards({ income, expenses }: StatsCardsProps) {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2 opacity-80">
               <Wallet className="h-4 w-4" />
-              <p className="text-sm font-medium uppercase tracking-wider">Saldo Tersedia</p>
+              <p className="text-sm font-medium uppercase tracking-wider">{t.availableBalance}</p>
             </div>
             <h3 className="text-4xl font-bold tracking-tight">
               {formatCurrency(balance)}
@@ -42,7 +45,7 @@ export function StatsCards({ income, expenses }: StatsCardsProps) {
         <CardContent className="p-8">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Total Pemasukan</p>
+              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t.totalIncome}</p>
               <h3 className="text-3xl font-bold text-green-600 dark:text-green-400">
                 +{formatCurrency(income)}
               </h3>
@@ -58,7 +61,7 @@ export function StatsCards({ income, expenses }: StatsCardsProps) {
         <CardContent className="p-8">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Total Pengeluaran</p>
+              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t.totalExpense}</p>
               <h3 className="text-3xl font-bold text-destructive">
                 -{formatCurrency(expenses)}
               </h3>

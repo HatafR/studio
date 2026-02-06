@@ -3,15 +3,16 @@
 
 import React, { useState, useMemo } from "react";
 import { CATEGORIES, AddTransactionDialog } from "./add-transaction-dialog";
-import { MoreHorizontal, Trash2, Edit2, SearchX, ArrowUpRight, ArrowDownLeft, Calendar } from "lucide-react";
+import { MoreHorizontal, Trash2, Edit2, SearchX, ArrowUpRight, Calendar } from "lucide-react";
 import { format, isToday, isYesterday, parseISO } from "date-fns";
-import { id } from "date-fns/locale";
+import { id, enUS } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "./auth-context";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "./language-context";
 
 export interface Transaction {
   id: string;
@@ -29,7 +30,10 @@ interface TransactionListProps {
 
 export function TransactionList({ transactions }: TransactionListProps) {
   const { user } = useAuth();
+  const { t, language } = useLanguage();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+
+  const dateLocale = language === 'id' ? id : enUS;
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -57,9 +61,9 @@ export function TransactionList({ transactions }: TransactionListProps) {
 
   const getDateHeader = (dateStr: string) => {
     const date = parseISO(dateStr);
-    if (isToday(date)) return "Hari Ini";
-    if (isYesterday(date)) return "Kemarin";
-    return format(date, "EEEE, dd MMMM yyyy", { locale: id });
+    if (isToday(date)) return t.today;
+    if (isYesterday(date)) return t.yesterday;
+    return format(date, "EEEE, dd MMMM yyyy", { locale: dateLocale });
   };
 
   if (transactions.length === 0) {
@@ -68,8 +72,8 @@ export function TransactionList({ transactions }: TransactionListProps) {
         <div className="bg-muted p-8 rounded-full mb-6">
           <SearchX className="h-16 w-16 text-muted-foreground/30" />
         </div>
-        <h3 className="text-xl font-bold">Data Tidak Ditemukan</h3>
-        <p className="text-muted-foreground max-w-[300px] mx-auto mt-2">Coba sesuaikan kata kunci pencarian atau pilih periode bulan yang berbeda.</p>
+        <h3 className="text-xl font-bold">{t.noDataFound}</h3>
+        <p className="text-muted-foreground max-w-[300px] mx-auto mt-2">{t.adjustSearch}</p>
       </div>
     );
   }
@@ -102,7 +106,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
                 >
                   <div className="flex items-center gap-4">
                     <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors shrink-0 ${
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl shrink-0 ${
                         isIncome 
                           ? "bg-green-100 text-green-600" 
                           : "bg-primary/10 text-primary"
@@ -127,7 +131,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
                       <Button variant="ghost" size="icon" onClick={() => setEditingTransaction(tx)} className="h-8 w-8 rounded-full">
                         <Edit2 className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(tx.id)} className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10">
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(tx.id)} className="h-8 w-8 rounded-full text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
