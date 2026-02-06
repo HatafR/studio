@@ -1,10 +1,11 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { CATEGORIES, AddTransactionDialog } from "./add-transaction-dialog";
-import { MoreHorizontal, Trash2, Edit2, SearchX, ArrowUpRight, ArrowDownLeft } from "lucide-react";
-import { format } from "date-fns";
+import { MoreHorizontal, Trash2, Edit2, SearchX, ArrowUpRight, ArrowDownLeft, Calendar } from "lucide-react";
+import { format, isToday, isYesterday, parseISO } from "date-fns";
+import { id } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
@@ -44,6 +45,23 @@ export function TransactionList({ transactions }: TransactionListProps) {
     deleteDocumentNonBlocking(docRef);
   };
 
+  const groupedTransactions = useMemo(() => {
+    const groups: { [key: string]: Transaction[] } = {};
+    transactions.forEach((tx) => {
+      const date = tx.date;
+      if (!groups[date]) groups[date] = [];
+      groups[date].push(tx);
+    });
+    return Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0]));
+  }, [transactions]);
+
+  const getDateHeader = (dateStr: string) => {
+    const date = parseISO(dateStr);
+    if (isToday(date)) return "Hari Ini";
+    if (isYesterday(date)) return "Kemarin";
+    return format(date, "EEEE, dd MMMM yyyy", { locale: id });
+  };
+
   if (transactions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in zoom-in duration-500">
@@ -57,59 +75,69 @@ export function TransactionList({ transactions }: TransactionListProps) {
   }
 
   return (
-    <div className="divide-y divide-border">
-      {transactions.map((tx) => {
-        const categoryInfo = CATEGORIES.find((c) => c.id === tx.category) || {
-          icon: MoreHorizontal,
-          name: tx.category,
-          bg: "bg-muted",
-          text: "text-muted-foreground"
-        };
-        const Icon = categoryInfo.icon;
-        const isIncome = tx.type === "income";
-
-        return (
-          <div
-            key={tx.id}
-            className="group flex items-center justify-between py-4 transition-all hover:bg-muted/40 px-3 rounded-xl mx-[-8px]"
-          >
-            <div className="flex items-center gap-4">
-              <div
-                className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors shrink-0 ${
-                  isIncome 
-                    ? "bg-green-100 text-green-600" 
-                    : "bg-primary/10 text-primary"
-                }`}
-              >
-                {isIncome ? <ArrowUpRight className="h-6 w-6" /> : <Icon className="h-6 w-6" />}
-              </div>
-              <div className="space-y-1 min-w-0">
-                <h4 className="font-bold text-foreground leading-tight text-base truncate">{tx.description}</h4>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Badge variant="secondary" className={`${categoryInfo.bg} ${categoryInfo.text} border-none font-medium px-2 py-0 h-5`}>
-                    {categoryInfo.name}
-                  </Badge>
-                  <span className="opacity-50">•</span>
-                  <span>{format(new Date(tx.date), "dd MMM yyyy")}</span>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 shrink-0">
-              <div className={`text-right font-bold text-base tabular-nums ${isIncome ? "text-green-600" : "text-destructive"}`}>
-                {isIncome ? "+" : "-"}{formatCurrency(tx.amount)}
-              </div>
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" onClick={() => setEditingTransaction(tx)} className="h-8 w-8 rounded-full">
-                  <Edit2 className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => handleDelete(tx.id)} className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
+    <div className="space-y-8">
+      {groupedTransactions.map(([date, txs]) => (
+        <div key={date} className="space-y-3">
+          <div className="flex items-center gap-2 px-1">
+            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              {getDateHeader(date)}
+            </h3>
           </div>
-        );
-      })}
+          <div className="divide-y divide-border border rounded-2xl overflow-hidden bg-card/50">
+            {txs.map((tx) => {
+              const categoryInfo = CATEGORIES.find((c) => c.id === tx.category) || {
+                icon: MoreHorizontal,
+                name: tx.category,
+                bg: "bg-muted",
+                text: "text-muted-foreground"
+              };
+              const Icon = categoryInfo.icon;
+              const isIncome = tx.type === "income";
+
+              return (
+                <div
+                  key={tx.id}
+                  className="group flex items-center justify-between p-4 transition-all hover:bg-muted/40"
+                >
+                  <div className="flex items-center gap-4">
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors shrink-0 ${
+                        isIncome 
+                          ? "bg-green-100 text-green-600" 
+                          : "bg-primary/10 text-primary"
+                      }`}
+                    >
+                      {isIncome ? <ArrowUpRight className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
+                    </div>
+                    <div className="space-y-1 min-w-0">
+                      <h4 className="font-bold text-foreground leading-tight text-sm sm:text-base truncate">{tx.description}</h4>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary" className={`${categoryInfo.bg} ${categoryInfo.text} border-none font-medium px-2 py-0 h-5 text-[10px]`}>
+                          {categoryInfo.name}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className={`text-right font-black text-sm sm:text-base tabular-nums ${isIncome ? "text-green-600" : "text-destructive"}`}>
+                      {isIncome ? "+" : "-"}{formatCurrency(tx.amount)}
+                    </div>
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="ghost" size="icon" onClick={() => setEditingTransaction(tx)} className="h-8 w-8 rounded-full">
+                        <Edit2 className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(tx.id)} className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
 
       <AddTransactionDialog 
         transaction={editingTransaction} 
