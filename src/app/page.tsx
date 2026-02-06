@@ -456,7 +456,7 @@ export default function Home() {
 
               <div className="flex items-center gap-2 bg-card px-3 py-2 rounded-lg border shadow-sm">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
-                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                <Select key={`month-${language}`} value={selectedMonth} onValueChange={setSelectedMonth}>
                   <SelectTrigger className="w-[150px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0 font-medium">
                     <SelectValue placeholder={t.chooseMonth} />
                   </SelectTrigger>
@@ -496,7 +496,7 @@ export default function Home() {
                   <Input placeholder={t.searchPlaceholder} className="pl-9 w-full sm:w-[200px]" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 </div>
 
-                <Select value={filterType} onValueChange={setFilterType}>
+                <Select key={`type-${language}`} value={filterType} onValueChange={setFilterType}>
                   <SelectTrigger className="w-[130px]">
                     <Filter className="h-3 w-3 mr-2 text-muted-foreground" />
                     <SelectValue placeholder={t.type} />
@@ -508,7 +508,7 @@ export default function Home() {
                   </SelectContent>
                 </Select>
 
-                <Select value={sortBy} onValueChange={setSortBy}>
+                <Select key={`sort-${language}`} value={sortBy} onValueChange={setSortBy}>
                   <SelectTrigger className="w-[150px]">
                     <ArrowUpDown className="h-3 w-3 mr-2 text-muted-foreground" />
                     <SelectValue placeholder={t.sortBy} />
