@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Transaction } from "./transaction-list";
 import { format, parseISO, startOfMonth, endOfMonth, eachDayOfInterval } from "date-fns";
-import { id } from "date-fns/locale";
+import { id, enUS } from "date-fns/locale";
+import { useLanguage } from "./language-context";
 
 interface SpendingTrendChartProps {
   transactions: Transaction[];
@@ -15,6 +16,9 @@ interface SpendingTrendChartProps {
 }
 
 export function SpendingTrendChart({ transactions, selectedMonth }: SpendingTrendChartProps) {
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'id' ? id : enUS;
+
   const chartData = useMemo(() => {
     if (!selectedMonth) return [];
 
@@ -39,14 +43,14 @@ export function SpendingTrendChart({ transactions, selectedMonth }: SpendingTren
 
     return Array.from(dataMap.entries()).map(([date, amount]) => ({
       date: format(parseISO(date), "dd"),
-      fullDate: format(parseISO(date), "dd MMM", { locale: id }),
+      fullDate: format(parseISO(date), "dd MMM", { locale: dateLocale }),
       amount: amount,
     }));
-  }, [transactions, selectedMonth]);
+  }, [transactions, selectedMonth, dateLocale]);
 
   const chartConfig = {
     amount: {
-      label: "Pengeluaran",
+      label: t.expense,
       color: "hsl(var(--primary))",
     },
   } satisfies ChartConfig;
@@ -54,8 +58,8 @@ export function SpendingTrendChart({ transactions, selectedMonth }: SpendingTren
   return (
     <Card className="border-none bg-secondary/10 h-full">
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Tren Pengeluaran</CardTitle>
-        <CardDescription>Fluktuasi harian bulan ini.</CardDescription>
+        <CardTitle className="text-lg font-bold">{t.spendingTrend}</CardTitle>
+        <CardDescription>{t.dailyFluctuation}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[250px] w-full">

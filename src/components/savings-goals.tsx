@@ -14,6 +14,7 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc, doc, updateDoc, deleteDoc, increment } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "./language-context";
 
 export interface SavingsGoal {
   id: string;
@@ -26,6 +27,7 @@ export interface SavingsGoal {
 
 export function SavingsGoals() {
   const { user } = useAuth();
+  const { t, language } = useLanguage();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -62,10 +64,10 @@ export function SavingsGoals() {
     try {
       if (editingGoal) {
         await updateDoc(doc(db, "users", user.uid, "savings_goals", editingGoal.id), goalData);
-        toast({ title: "Target Diperbarui", description: "Target tabungan Anda telah berhasil diubah." });
+        toast({ title: t.targetUpdated, description: t.targetUpdatedDesc });
       } else {
         await addDoc(collection(db, "users", user.uid, "savings_goals"), goalData);
-        toast({ title: "Target Ditambahkan", description: "Target tabungan baru telah dibuat." });
+        toast({ title: t.targetAdded, description: t.targetAddedDesc });
       }
       setOpen(false);
       resetForm();
@@ -88,8 +90,8 @@ export function SavingsGoals() {
       });
       
       toast({ 
-        title: "Tabungan Ditambahkan", 
-        description: `Rp ${amount.toLocaleString('id-ID')} telah ditambahkan ke ${selectedGoal.title}.` 
+        title: t.fundsAdded, 
+        description: `Rp ${amount.toLocaleString('id-ID')} ${language === 'id' ? 'telah ditambahkan ke' : 'added to'} ${selectedGoal.title}.` 
       });
       
       setAddFundsOpen(false);
@@ -109,7 +111,7 @@ export function SavingsGoals() {
     if (!user) return;
     try {
       await deleteDoc(doc(db, "users", user.uid, "savings_goals", goalId));
-      toast({ title: "Target Dihapus", description: "Target tabungan telah dihapus." });
+      toast({ title: t.targetDeleted, description: t.targetDeletedDesc });
     } catch (error) {
       console.error(error);
     }
@@ -139,7 +141,7 @@ export function SavingsGoals() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Target className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg font-bold">Target Tabungan</CardTitle>
+            <CardTitle className="text-lg font-bold">{t.savingsGoals}</CardTitle>
           </div>
           <Dialog open={open} onOpenChange={(val) => { setOpen(val); if(!val) resetForm(); }}>
             <DialogTrigger asChild>
@@ -149,22 +151,22 @@ export function SavingsGoals() {
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>{editingGoal ? "Edit Target" : "Target Baru"}</DialogTitle>
-                <DialogDescription>Tentukan apa yang ingin Anda capai.</DialogDescription>
+                <DialogTitle>{editingGoal ? t.editTarget : t.newTarget}</DialogTitle>
+                <DialogDescription>{t.saveConsistently}</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="title">Nama Target</Label>
+                  <Label htmlFor="title">{t.targetName}</Label>
                   <Input 
                     id="title" 
-                    placeholder="Contoh: Beli Laptop Baru" 
+                    placeholder={language === 'id' ? "Contoh: Beli Laptop Baru" : "Example: Buy New Laptop"} 
                     value={formData.title}
                     onChange={(e) => setFormData({...formData, title: e.target.value})}
                     required 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="target">Jumlah Target (Rp)</Label>
+                  <Label htmlFor="target">{t.targetAmount}</Label>
                   <Input 
                     id="target" 
                     type="number" 
@@ -175,7 +177,7 @@ export function SavingsGoals() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="current">Tabungan Saat Ini (Rp)</Label>
+                  <Label htmlFor="current">{t.currentSavings}</Label>
                   <Input 
                     id="current" 
                     type="number" 
@@ -186,19 +188,19 @@ export function SavingsGoals() {
                   />
                 </div>
                 <DialogFooter className="pt-4">
-                  <Button type="submit" className="w-full">{editingGoal ? "Simpan Perubahan" : "Buat Target Sekarang"}</Button>
+                  <Button type="submit" className="w-full">{editingGoal ? t.saveChanges : t.createTargetNow}</Button>
                 </DialogFooter>
               </form>
             </DialogContent>
           </Dialog>
         </div>
-        <CardDescription>Simpan uang secara konsisten untuk masa depan.</CardDescription>
+        <CardDescription>{t.saveConsistently}</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 overflow-auto max-h-[400px]">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-10 gap-2">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-            <p className="text-xs text-muted-foreground">Memuat target...</p>
+            <p className="text-xs text-muted-foreground">{t.loadingTargets}</p>
           </div>
         ) : goals && goals.length > 0 ? (
           <div className="space-y-8">
@@ -210,7 +212,7 @@ export function SavingsGoals() {
                     <div className="space-y-0.5">
                       <span className="text-sm font-bold block">{goal.title}</span>
                       <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
-                        {percentage.toFixed(0)}% Selesai
+                        {percentage.toFixed(0)}% {language === 'id' ? 'Selesai' : 'Completed'}
                       </span>
                     </div>
                     <div className="flex gap-1">
@@ -219,7 +221,7 @@ export function SavingsGoals() {
                         size="icon" 
                         className="h-8 w-8 text-primary hover:bg-primary/10 rounded-full" 
                         onClick={() => { setSelectedGoal(goal); setAddFundsOpen(true); }}
-                        title="Tambah Dana"
+                        title={t.addFunds}
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </Button>
@@ -248,25 +250,24 @@ export function SavingsGoals() {
             <div className="bg-muted p-4 rounded-full">
               <Target className="h-8 w-8 text-muted-foreground/30" />
             </div>
-            <p className="text-xs text-muted-foreground max-w-[150px]">Belum ada target tabungan yang dibuat.</p>
+            <p className="text-xs text-muted-foreground max-w-[150px]">{t.noTargets}</p>
           </div>
         )}
 
-        {/* Quick Add Funds Dialog */}
         <Dialog open={addFundsOpen} onOpenChange={(val) => { setAddFundsOpen(val); if(!val) { setSelectedGoal(null); setAddAmount(""); } }}>
           <DialogContent className="sm:max-w-[350px]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Wallet className="h-5 w-5 text-primary" />
-                Tambah Tabungan
+                {t.addFunds}
               </DialogTitle>
               <DialogDescription>
-                Masukkan nominal untuk target: <strong>{selectedGoal?.title}</strong>
+                {t.addFundsDesc} <strong>{selectedGoal?.title}</strong>
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleAddFunds} className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="add-amount">Nominal (Rp)</Label>
+                <Label htmlFor="add-amount">{t.nominal}</Label>
                 <Input 
                   id="add-amount" 
                   type="number" 
@@ -279,7 +280,7 @@ export function SavingsGoals() {
                 />
               </div>
               <DialogFooter>
-                <Button type="submit" className="w-full">Simpan Tabungan</Button>
+                <Button type="submit" className="w-full">{t.saveFunds}</Button>
               </DialogFooter>
             </form>
           </DialogContent>

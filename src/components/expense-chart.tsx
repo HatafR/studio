@@ -7,12 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Transaction } from "./transaction-list";
 import { CATEGORIES } from "./add-transaction-dialog";
+import { useLanguage } from "./language-context";
 
 interface ExpenseChartProps {
   transactions: Transaction[];
 }
 
 export function ExpenseChart({ transactions }: ExpenseChartProps) {
+  const { t, language } = useLanguage();
   const expenseTransactions = transactions.filter(tx => tx.type === "expense");
 
   const categoryTotals = expenseTransactions.reduce((acc, tx) => {
@@ -25,7 +27,7 @@ export function ExpenseChart({ transactions }: ExpenseChartProps) {
   const chartData = Object.entries(categoryTotals).map(([categoryId, total]) => {
     const category = CATEGORIES.find(c => c.id === categoryId);
     return {
-      category: category?.name || categoryId,
+      category: language === 'id' ? category?.name_id : category?.name_en || categoryId,
       amount: total,
       fill: category?.color || `var(--color-${categoryId})`,
       percent: ((total / totalExpense) * 100).toFixed(0) + "%"
@@ -34,7 +36,7 @@ export function ExpenseChart({ transactions }: ExpenseChartProps) {
 
   const chartConfig = CATEGORIES.reduce((acc, cat) => {
     acc[cat.id] = {
-      label: cat.name,
+      label: language === 'id' ? cat.name_id : cat.name_en,
       color: cat.color,
     };
     return acc;
@@ -52,11 +54,11 @@ export function ExpenseChart({ transactions }: ExpenseChartProps) {
     return (
       <Card className="h-full border-none bg-secondary/10">
         <CardHeader>
-          <CardTitle className="text-lg">Distribusi Pengeluaran</CardTitle>
-          <CardDescription>Belum ada data pengeluaran untuk ditampilkan.</CardDescription>
+          <CardTitle className="text-lg font-bold">{t.expenseDistribution}</CardTitle>
+          <CardDescription>{t.noExpenseData}</CardDescription>
         </CardHeader>
-        <CardContent className="flex h-[300px] items-center justify-center">
-          <p className="text-sm text-muted-foreground">Tambahkan transaksi pengeluaran untuk melihat grafik.</p>
+        <CardContent className="flex h-[300px] items-center justify-center text-center px-6">
+          <p className="text-sm text-muted-foreground">{t.addExpenseToSeeChart}</p>
         </CardContent>
       </Card>
     );
@@ -65,8 +67,8 @@ export function ExpenseChart({ transactions }: ExpenseChartProps) {
   return (
     <Card className="h-full border-none bg-secondary/10">
       <CardHeader>
-        <CardTitle className="text-lg font-bold">Distribusi Pengeluaran</CardTitle>
-        <CardDescription>Detail pengeluaran berdasarkan kategori.</CardDescription>
+        <CardTitle className="text-lg font-bold">{t.expenseDistribution}</CardTitle>
+        <CardDescription>{t.expenseDistributionDesc}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[200px]">
@@ -101,7 +103,7 @@ export function ExpenseChart({ transactions }: ExpenseChartProps) {
             </div>
           ))}
           {chartData.length > 4 && (
-            <p className="text-[10px] text-center text-muted-foreground pt-2">+{chartData.length - 4} kategori lainnya</p>
+            <p className="text-[10px] text-center text-muted-foreground pt-2">+{chartData.length - 4} {language === 'id' ? 'kategori lainnya' : 'other categories'}</p>
           )}
         </div>
       </CardContent>

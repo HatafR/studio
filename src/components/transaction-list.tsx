@@ -92,7 +92,8 @@ export function TransactionList({ transactions }: TransactionListProps) {
             {txs.map((tx) => {
               const categoryInfo = CATEGORIES.find((c) => c.id === tx.category) || {
                 icon: MoreHorizontal,
-                name: tx.category,
+                name_id: tx.category,
+                name_en: tx.category,
                 bg: "bg-muted",
                 text: "text-muted-foreground"
               };
@@ -118,7 +119,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
                       <h4 className="font-bold text-foreground leading-tight text-sm sm:text-base truncate">{tx.description}</h4>
                       <div className="flex items-center gap-2">
                         <Badge variant="secondary" className={`${categoryInfo.bg} ${categoryInfo.text} border-none font-medium px-2 py-0 h-5 text-[10px]`}>
-                          {categoryInfo.name}
+                          {language === 'id' ? categoryInfo.name_id : categoryInfo.name_en}
                         </Badge>
                       </div>
                     </div>
