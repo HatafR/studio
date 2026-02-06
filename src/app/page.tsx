@@ -27,9 +27,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { 
   Wallet, 
-  LogIn, 
-  UserPlus, 
-  Calendar as CalendarIcon, 
   Search, 
   Download, 
   Filter, 
@@ -132,7 +129,7 @@ export default function Home() {
     const csv = [
       [language === 'id' ? "Tanggal" : "Date", language === 'id' ? "Tipe" : "Type", language === 'id' ? "Kategori" : "Category", language === 'id' ? "Keterangan" : "Description", language === 'id' ? "Jumlah" : "Amount"],
       ...rawTransactions.map(tx => {
-        const category = CATEGORIES.find(c => c.id === tx.category)?.name || tx.category;
+        const category = CATEGORIES.find(c => c.id === tx.category)?.name_id || tx.category;
         return [
           tx.date, 
           tx.type === "income" ? (language === 'id' ? "Pemasukan" : "Income") : (language === 'id' ? "Pengeluaran" : "Expense"), 
@@ -147,7 +144,7 @@ export default function Home() {
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", `myUang-Report-${selectedMonth}.csv`);
+    link.setAttribute("download", `${t.appName}-Report-${selectedMonth}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
@@ -201,10 +198,10 @@ export default function Home() {
     doc.text(`${t.availableBalance}: Rp ${balance.toLocaleString('id-ID')}`, 120, 70);
 
     const tableData = rawTransactions.map(tx => {
-      const category = CATEGORIES.find(c => c.id === tx.category)?.name || tx.category;
+      const category = CATEGORIES.find(c => c.id === tx.category)?.name_id || tx.category;
       return [
         format(parseISO(tx.date), "dd/MM/yyyy"),
-        category,
+        language === 'id' ? (CATEGORIES.find(c => c.id === tx.category)?.name_id || tx.category) : (CATEGORIES.find(c => c.id === tx.category)?.name_en || tx.category),
         tx.description,
         tx.type === "income" ? (language === 'id' ? "Pemasukan" : "Income") : (language === 'id' ? "Pengeluaran" : "Expense"),
         `Rp ${tx.amount.toLocaleString('id-ID')}`
@@ -219,7 +216,7 @@ export default function Home() {
       headStyles: { fillColor: primaryColor, textColor: [255, 255, 255] },
     });
 
-    doc.save(`myUang-Report-${selectedMonth}.pdf`);
+    doc.save(`${t.appName}-Report-${selectedMonth}.pdf`);
   };
 
   const generateMonthOptions = () => {
@@ -361,6 +358,31 @@ export default function Home() {
                     <h3 className="text-2xl font-bold">{item.title}</h3>
                     <p className="text-muted-foreground">{item.desc}</p>
                   </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section id="features" className="py-24 bg-muted/30 overflow-hidden">
+            <div className="container mx-auto px-4">
+              <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3">
+                 {[
+                  { icon: TrendingUp, title: language === 'id' ? 'Grafik Tren' : 'Trend Charts', desc: t.dailyFluctuation },
+                  { icon: Target, title: t.savingsGoals, desc: t.saveConsistently },
+                  { icon: Zap, title: t.monthlyBudget, desc: t.budgetAlert },
+                  { icon: Sparkles, title: t.aiSmartAdvisor, desc: t.realtimeAI },
+                  { icon: Lock, title: t.privacyGuaranteed, desc: t.highEncryption },
+                  { icon: Wallet, title: t.financialSummary, desc: t.monthlyAnalysis },
+                ].map((item, i) => (
+                  <Card key={i} className="border-none shadow-sm hover:shadow-md transition-shadow">
+                    <CardHeader>
+                      <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+                        <item.icon className="h-6 w-6" />
+                      </div>
+                      <CardTitle className="text-xl font-bold">{item.title}</CardTitle>
+                      <CardDescription>{item.desc}</CardDescription>
+                    </CardHeader>
+                  </Card>
                 ))}
               </div>
             </div>
