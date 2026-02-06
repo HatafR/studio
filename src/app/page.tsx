@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/components/auth-context";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { StatsCards } from "@/components/stats-cards";
@@ -19,7 +19,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Wallet, LogIn, UserPlus, Calendar as CalendarIcon, Search, Download, Filter, ArrowUpDown, CheckCircle2, PieChart, Sparkles, TrendingUp, ShieldCheck } from "lucide-react";
+import { 
+  Wallet, 
+  LogIn, 
+  UserPlus, 
+  Calendar as CalendarIcon, 
+  Search, 
+  Download, 
+  Filter, 
+  ArrowUpDown, 
+  CheckCircle2, 
+  PieChart, 
+  Sparkles, 
+  TrendingUp, 
+  ShieldCheck,
+  ArrowRight,
+  MousePointer2,
+  Lock,
+  Zap
+} from "lucide-react";
 import Image from "next/image";
 import { format } from "date-fns";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -32,6 +50,11 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [sortBy, setSortBy] = useState("date-desc");
+  const [currentYear, setCurrentYear] = useState("2025");
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear().toString());
+  }, []);
 
   const transactionsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
@@ -120,9 +143,16 @@ export default function Home() {
     return options;
   };
 
+  const scrollToAuth = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   if (loading) return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex flex-col items-center gap-4">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+        <p className="text-sm font-medium animate-pulse">Menyiapkan dashboard Anda...</p>
+      </div>
     </div>
   );
 
@@ -138,11 +168,12 @@ export default function Home() {
               </div>
               <span className="font-headline text-2xl font-bold tracking-tight text-primary">myUang</span>
             </div>
-            <nav className="hidden md:flex items-center gap-6">
-              <a href="#features" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Fitur</a>
-              <a href="#security" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Keamanan</a>
-              <Button variant="ghost" size="sm" onClick={() => setIsLoginView(true)}>Masuk</Button>
-              <Button size="sm" className="rounded-full shadow-lg shadow-primary/20" onClick={() => setIsLoginView(false)}>Daftar Gratis</Button>
+            <nav className="hidden md:flex items-center gap-8">
+              <a href="#features" className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">Fitur</a>
+              <a href="#how-it-works" className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">Cara Kerja</a>
+              <div className="h-4 w-px bg-border mx-2"></div>
+              <Button variant="ghost" size="sm" className="font-semibold" onClick={() => { setIsLoginView(true); scrollToAuth(); }}>Masuk</Button>
+              <Button size="sm" className="rounded-full shadow-lg shadow-primary/20 font-bold px-6" onClick={() => { setIsLoginView(false); scrollToAuth(); }}>Daftar Gratis</Button>
             </nav>
           </div>
         </header>
@@ -155,59 +186,66 @@ export default function Home() {
             
             <div className="container mx-auto px-4">
               <div className="grid gap-16 lg:grid-cols-2 lg:items-center">
-                <div className="space-y-8">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+                <div className="space-y-8 animate-in slide-in-from-left duration-700">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
                     <Sparkles className="h-4 w-4" />
-                    <span>Tersedia dengan AI Financial Insights</span>
+                    <span>AI-Powered Financial Assistant</span>
                   </div>
-                  <h1 className="font-headline text-5xl font-extrabold tracking-tight sm:text-6xl xl:text-7xl">
-                    Kuasai Uang Anda, <span className="text-primary italic">Kuasai Masa Depan.</span>
+                  <h1 className="font-headline text-5xl font-extrabold tracking-tight sm:text-6xl xl:text-7xl leading-[1.1]">
+                    Kelola Uang Lebih <span className="text-primary italic">Cerdas</span> & Tenang.
                   </h1>
-                  <p className="max-w-[600px] text-xl text-muted-foreground leading-relaxed">
-                    Aplikasi manajemen keuangan paling cerdas untuk melacak transaksi, menetapkan anggaran, dan mencapai target tabungan Anda dengan bantuan AI.
+                  <p className="max-w-[550px] text-xl text-muted-foreground leading-relaxed">
+                    Bukan sekadar pencatat manual. myUang menggunakan AI untuk menganalisis pola pengeluaran Anda dan memberikan saran nyata untuk masa depan finansial yang lebih baik.
                   </p>
                   
-                  <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="flex flex-wrap gap-6 pt-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
-                        <CheckCircle2 className="h-5 w-5" />
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-primary">
+                        <ShieldCheck className="h-6 w-6" />
                       </div>
-                      <span className="font-medium">100% Gratis</span>
+                      <div className="flex flex-col">
+                        <span className="font-bold">Privasi Terjamin</span>
+                        <span className="text-xs text-muted-foreground">Enkripsi tingkat tinggi</span>
+                      </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
-                        <CheckCircle2 className="h-5 w-5" />
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-primary">
+                        <Zap className="h-6 w-6" />
                       </div>
-                      <span className="font-medium">Saran Keuangan AI</span>
+                      <div className="flex flex-col">
+                        <span className="font-bold">Saran Instan</span>
+                        <span className="text-xs text-muted-foreground">Berbasis AI real-time</span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="relative">
-                  <Card className="mx-auto max-w-[450px] border-none shadow-2xl ring-1 ring-border">
-                    <CardHeader className="text-center">
-                      <CardTitle className="text-2xl font-bold">{isLoginView ? "Selamat Datang Kembali" : "Buat Akun Anda"}</CardTitle>
-                      <CardDescription>
+                <div className="relative animate-in zoom-in duration-700 delay-200">
+                  <div className="absolute -inset-4 bg-primary/10 rounded-[3rem] blur-2xl -z-10"></div>
+                  <Card className="mx-auto max-w-[450px] border-none shadow-[0_20px_50px_rgba(0,0,0,0.1)] ring-1 ring-border bg-background/95 backdrop-blur">
+                    <CardHeader className="text-center space-y-2">
+                      <CardTitle className="text-3xl font-extrabold tracking-tight">
+                        {isLoginView ? "Selamat Datang" : "Mulai Perjalanan Anda"}
+                      </CardTitle>
+                      <CardDescription className="text-base">
                         {isLoginView 
-                          ? "Masuk untuk melanjutkan perjalanan finansial Anda." 
-                          : "Bergabunglah hari ini dan mulai kelola uang dengan cerdas."}
+                          ? "Masuk untuk melanjutkan kontrol finansial Anda." 
+                          : "Buat akun gratis dalam hitungan detik."}
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <form onSubmit={handleAuth} className="space-y-4">
+                      <form onSubmit={handleAuth} className="space-y-5">
                         <div className="space-y-2">
-                          <Label htmlFor="email">Alamat Email</Label>
-                          <div className="relative group">
-                            <Input 
-                              id="email" 
-                              type="email" 
-                              placeholder="nama@email.com" 
-                              value={email} 
-                              onChange={(e) => setEmail(e.target.value)} 
-                              required 
-                              className="bg-muted/30 focus:bg-background transition-colors"
-                            />
-                          </div>
+                          <Label htmlFor="email">Email</Label>
+                          <Input 
+                            id="email" 
+                            type="email" 
+                            placeholder="nama@email.com" 
+                            value={email} 
+                            onChange={(e) => setEmail(e.target.value)} 
+                            required 
+                            className="h-12 bg-muted/30 focus:bg-background transition-all border-none focus:ring-2 focus:ring-primary"
+                          />
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
@@ -219,24 +257,24 @@ export default function Home() {
                             value={password} 
                             onChange={(e) => setPassword(e.target.value)} 
                             required 
-                            className="bg-muted/30 focus:bg-background transition-colors"
+                            className="h-12 bg-muted/30 focus:bg-background transition-all border-none focus:ring-2 focus:ring-primary"
                           />
                         </div>
-                        <Button type="submit" className="w-full h-12 text-base font-bold shadow-lg shadow-primary/20" disabled={authLoading}>
+                        <Button type="submit" className="w-full h-14 text-lg font-extrabold shadow-xl shadow-primary/30 transition-all hover:scale-[1.02]" disabled={authLoading}>
                           {authLoading ? (
-                            <span className="flex items-center gap-2">
-                              <span className="h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent"></span>
-                              Memproses...
+                            <span className="flex items-center gap-3">
+                              <span className="h-5 w-5 animate-spin rounded-full border-2 border-background border-t-transparent"></span>
+                              Sedang Memproses...
                             </span>
                           ) : isLoginView ? (
-                            <>Masuk Sekarang <LogIn className="ml-2 h-5 w-5" /></>
+                            <>Masuk ke Akun <LogIn className="ml-2 h-5 w-5" /></>
                           ) : (
-                            <>Mulai Sekarang <UserPlus className="ml-2 h-5 w-5" /></>
+                            <>Daftar Akun Gratis <UserPlus className="ml-2 h-5 w-5" /></>
                           )}
                         </Button>
-                        <div className="text-center">
-                          <Button variant="link" type="button" onClick={() => setIsLoginView(!isLoginView)} className="text-sm text-muted-foreground hover:text-primary underline-offset-4">
-                            {isLoginView ? "Belum punya akun? Daftar gratis" : "Sudah punya akun? Masuk di sini"}
+                        <div className="text-center pt-2">
+                          <Button variant="link" type="button" onClick={() => setIsLoginView(!isLoginView)} className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">
+                            {isLoginView ? "Belum punya akun? Daftar Sekarang" : "Sudah punya akun? Masuk di Sini"}
                           </Button>
                         </div>
                       </form>
@@ -247,53 +285,83 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Features Section */}
-          <section id="features" className="bg-muted/30 py-24">
+          {/* How it Works Section */}
+          <section id="how-it-works" className="py-24 bg-background">
             <div className="container mx-auto px-4">
-              <div className="text-center max-w-[800px] mx-auto mb-16 space-y-4">
-                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Didesain untuk Membantu Anda Berhemat</h2>
-                <p className="text-lg text-muted-foreground">Kelola arus kas Anda dengan fitur-fitur canggih yang intuitif dan mudah digunakan.</p>
+              <div className="text-center max-w-[800px] mx-auto mb-20 space-y-4">
+                <h2 className="text-4xl font-extrabold tracking-tight">3 Langkah Menuju Bebas Finansial</h2>
+                <p className="text-lg text-muted-foreground">Cara kerja myUang sangat sederhana namun memberikan dampak yang luar biasa.</p>
               </div>
-              <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-12 md:grid-cols-3 relative">
+                <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-border to-transparent -translate-y-1/2 hidden md:block"></div>
                 {[
-                  { icon: PieChart, title: "Visualisasi Pintar", desc: "Lihat distribusi pengeluaran Anda melalui diagram lingkaran dan grafik tren harian yang interaktif." },
-                  { icon: Sparkles, title: "Insight Berbasis AI", desc: "Dapatkan saran keuangan pribadi dari AI yang menganalisis pola pengeluaran Anda secara cerdas." },
-                  { icon: TrendingUp, title: "Target Tabungan", desc: "Tetapkan tujuan finansial dan pantau progres tabungan Anda hingga mencapai impian." },
-                  { icon: ShieldCheck, title: "Keamanan Terjamin", desc: "Data Anda disimpan dengan aman dan hanya dapat diakses oleh Anda sendiri melalui enkripsi Firebase." },
-                  { icon: Wallet, title: "Multi-Transaksi", desc: "Catat pemasukan dan pengeluaran dengan kategori lengkap untuk pelacakan yang lebih detail." },
-                  { icon: CalendarIcon, title: "Filter Bulanan", desc: "Analisis performa keuangan Anda dari bulan ke bulan untuk perencanaan masa depan yang lebih baik." },
-                ].map((feature, i) => (
-                  <div key={i} className="group p-8 bg-background rounded-3xl border border-border/50 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                    <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                      <feature.icon className="h-6 w-6" />
+                  { step: "01", icon: MousePointer2, title: "Catat Transaksi", desc: "Masukkan pemasukan dan pengeluaran harian Anda dengan mudah." },
+                  { step: "02", icon: PieChart, title: "Visualisasi Otomatis", desc: "Sistem akan mengolah data Anda menjadi grafik yang mudah dipahami." },
+                  { step: "03", icon: Sparkles, title: "Dapatkan Insight AI", desc: "AI akan memberikan rekomendasi cara menghemat uang berdasarkan data Anda." },
+                ].map((item, i) => (
+                  <div key={i} className="relative z-10 flex flex-col items-center text-center space-y-6">
+                    <div className="h-16 w-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-black text-xl shadow-xl shadow-primary/20">
+                      <item.icon className="h-8 w-8" />
                     </div>
-                    <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-                    <p className="text-muted-foreground leading-relaxed">{feature.desc}</p>
+                    <div className="space-y-3">
+                      <h3 className="text-2xl font-bold">{item.title}</h3>
+                      <p className="text-muted-foreground leading-relaxed max-w-[300px]">{item.desc}</p>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* Image/Promo Section */}
-          <section className="py-24 overflow-hidden">
+          {/* Features Section */}
+          <section id="features" className="bg-muted/30 py-24">
             <div className="container mx-auto px-4">
-              <div className="bg-primary rounded-[3rem] p-12 lg:p-24 relative overflow-hidden">
+              <div className="text-center max-w-[800px] mx-auto mb-16 space-y-4">
+                <h2 className="text-4xl font-extrabold tracking-tight">Fitur Utama untuk Kesuksesan Anda</h2>
+                <p className="text-lg text-muted-foreground">Didesain dengan fokus pada kemudahan penggunaan dan hasil nyata.</p>
+              </div>
+              <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {[
+                  { icon: TrendingUp, title: "Grafik Tren Harian", desc: "Lihat fluktuasi pengeluaran Anda setiap hari untuk mengenali pola belanja yang berlebihan." },
+                  { icon: PieChart, title: "Distribusi Kategori", desc: "Pahami ke mana perginya uang Anda setiap bulan melalui diagram kategori yang interaktif." },
+                  { icon: Target, title: "Target Tabungan", desc: "Tetapkan mimpi finansial Anda (mobil, rumah, liburan) dan pantau progresnya hingga tercapai." },
+                  { icon: Zap, title: "Budget Tracker", desc: "Tetapkan batas anggaran bulanan. Kami akan memberi tahu Anda jika pengeluaran hampir melewati batas." },
+                  { icon: Sparkles, title: "AI Voice Assistant", desc: "Dengarkan saran finansial langsung dari AI kami yang ramah melalui fitur Text-to-Speech." },
+                  { icon: Lock, title: "Keamanan Firebase", desc: "Data Anda disimpan di infrastruktur Google Cloud yang aman dan terenkripsi secara otomatis." },
+                ].map((feature, i) => (
+                  <div key={i} className="group p-10 bg-background rounded-[2.5rem] border border-border/50 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500">
+                    <div className="h-14 w-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-8 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500">
+                      <feature.icon className="h-7 w-7" />
+                    </div>
+                    <h3 className="text-2xl font-extrabold mb-4">{feature.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed text-base">{feature.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* CTA Section */}
+          <section className="py-32 overflow-hidden">
+            <div className="container mx-auto px-4">
+              <div className="bg-primary rounded-[4rem] p-12 lg:p-24 relative overflow-hidden shadow-2xl shadow-primary/20">
                 <div className="absolute top-0 right-0 -z-0 h-full w-1/2 bg-white/5 skew-x-12 transform translate-x-1/2"></div>
                 <div className="grid lg:grid-cols-2 gap-16 items-center relative z-10">
                   <div className="space-y-8 text-primary-foreground">
-                    <h2 className="text-4xl lg:text-5xl font-extrabold leading-tight">Siap Untuk Bebas Finansial?</h2>
-                    <p className="text-xl opacity-80 leading-relaxed">
-                      Bergabunglah dengan ribuan orang lainnya yang telah berhasil mengontrol keuangan mereka bersama myUang. Mulai hari ini, gratis selamanya.
+                    <h2 className="text-4xl lg:text-6xl font-black leading-[1.1]">Berhenti Menebak, Mulai Mengelola.</h2>
+                    <p className="text-xl opacity-90 leading-relaxed max-w-[500px]">
+                      Ribuan orang telah mengubah kebiasaan belanja mereka dengan myUang. Saatnya Anda mengambil kendali penuh atas masa depan Anda.
                     </p>
-                    <Button size="lg" variant="secondary" className="h-14 px-10 text-lg font-bold rounded-full" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                      Daftar Sekarang Secara Gratis
-                    </Button>
+                    <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                      <Button size="lg" variant="secondary" className="h-16 px-12 text-xl font-black rounded-2xl hover:scale-105 transition-transform" onClick={scrollToAuth}>
+                        Mulai Gratis Sekarang <ArrowRight className="ml-2 h-6 w-6" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="relative aspect-video lg:aspect-square rounded-3xl overflow-hidden shadow-2xl rotate-3">
+                  <div className="relative aspect-video lg:aspect-square rounded-[3rem] overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-700">
                     <Image 
                       src={heroImage?.imageUrl || "https://picsum.photos/seed/finance/800/800"} 
-                      alt="Modern Finance" 
+                      alt="Modern Financial Dashboard" 
                       fill 
                       className="object-cover"
                       data-ai-hint={heroImage?.imageHint || "minimalist finance"}
@@ -305,16 +373,50 @@ export default function Home() {
           </section>
         </main>
 
-        <footer className="border-t py-12 bg-muted/20">
-          <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-8">
-            <div className="flex items-center gap-2">
-              <Wallet className="h-6 w-6 text-primary" />
-              <span className="font-bold text-xl">myUang</span>
+        <footer className="border-t py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="grid gap-12 md:grid-cols-4 mb-16">
+              <div className="col-span-2 space-y-6">
+                <div className="flex items-center gap-2">
+                  <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground">
+                    <Wallet className="h-6 w-6" />
+                  </div>
+                  <span className="font-black text-2xl tracking-tighter">myUang</span>
+                </div>
+                <p className="text-muted-foreground max-w-[400px] leading-relaxed">
+                  Platform manajemen keuangan pintar berbasis AI yang didesain untuk membantu masyarakat Indonesia mencapai kebebasan finansial lebih cepat.
+                </p>
+              </div>
+              <div className="space-y-6">
+                <h4 className="font-bold text-lg">Tautan Cepat</h4>
+                <ul className="space-y-4">
+                  <li><a href="#features" className="text-muted-foreground hover:text-primary transition-colors">Fitur</a></li>
+                  <li><a href="#how-it-works" className="text-muted-foreground hover:text-primary transition-colors">Cara Kerja</a></li>
+                  <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Testimoni</a></li>
+                </ul>
+              </div>
+              <div className="space-y-6">
+                <h4 className="font-bold text-lg">Bantuan</h4>
+                <ul className="space-y-4">
+                  <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Syarat & Ketentuan</a></li>
+                  <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Kebijakan Privasi</a></li>
+                  <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Kontak Kami</a></li>
+                </ul>
+              </div>
             </div>
-            <p className="text-sm text-muted-foreground">© 2024 myUang. Dibuat dengan cinta untuk masa depan finansial Anda.</p>
-            <div className="flex gap-6">
-              <a href="#" className="text-sm text-muted-foreground hover:text-primary">Syarat & Ketentuan</a>
-              <a href="#" className="text-sm text-muted-foreground hover:text-primary">Kebijakan Privasi</a>
+            <div className="pt-12 border-t flex flex-col md:flex-row justify-between items-center gap-6">
+              <p className="text-sm font-semibold text-muted-foreground">© {currentYear} myUang. Dibuat dengan cinta untuk masa depan finansial Indonesia.</p>
+              <div className="flex gap-8">
+                <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center hover:bg-primary/20 transition-colors cursor-pointer">
+                  <span className="text-xs font-bold">In</span>
+                </div>
+                <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center hover:bg-primary/20 transition-colors cursor-pointer">
+                  <span className="text-xs font-bold">Tw</span>
+                </div>
+                <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center hover:bg-primary/20 transition-colors cursor-pointer">
+                  <span className="text-xs font-bold">Ig</span>
+                </div>
+              </div>
             </div>
           </div>
         </footer>
@@ -433,3 +535,4 @@ export default function Home() {
     </div>
   );
 }
+
