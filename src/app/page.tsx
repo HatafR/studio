@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -5,7 +6,7 @@ import { useAuth } from "@/components/auth-context";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { StatsCards } from "@/components/stats-cards";
 import { TransactionList, Transaction } from "@/components/transaction-list";
-import { AddTransactionDialog } from "@/components/add-transaction-dialog";
+import { AddTransactionDialog, CATEGORIES } from "@/components/add-transaction-dialog";
 import { ExpenseChart } from "@/components/expense-chart";
 import { SpendingTrendChart } from "@/components/spending-trend-chart";
 import { AIInsights } from "@/components/ai-insights";
@@ -18,6 +19,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { 
   Wallet, 
   LogIn, 
@@ -36,10 +43,13 @@ import {
   MousePointer2,
   Lock,
   Zap,
-  Target
+  Target,
+  FileText,
+  FileDown
 } from "lucide-react";
 import Image from "next/image";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
+import { id } from "date-fns/locale";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function Home() {
@@ -115,22 +125,132 @@ export default function Home() {
     } catch (err) { } finally { setAuthLoading(false); }
   };
 
-  const handleExport = () => {
+  const exportToCSV = () => {
     if (!rawTransactions) return;
     const csv = [
       ["Tanggal", "Tipe", "Kategori", "Keterangan", "Jumlah"],
-      ...rawTransactions.map(tx => [tx.date, tx.type, tx.category, tx.description, tx.amount])
+      ...rawTransactions.map(tx => {
+        const category = CATEGORIES.find(c => c.id === tx.category)?.name || tx.category;
+        return [
+          tx.date, 
+          tx.type === "income" ? "Pemasukan" : "Pengeluaran", 
+          category, 
+          tx.description, 
+          tx.amount
+        ];
+      })
     ].map(e => e.join(",")).join("\n");
     
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", `transaksi-${selectedMonth}.csv`);
+    link.setAttribute("download", `myUang-Laporan-${selectedMonth}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const exportToPDF = async () => {
+    if (!rawTransactions) return;
+    
+    // Dynamic imports to reduce initial bundle size
+    const { jsPDF } = await import("jspdf");
+    const autoTable = (await import("jspdf-autotable")).default;
+
+    const doc = new jsPDF();
+    const [year, month] = selectedMonth.split("-");
+    const monthLabel = format(new Date(parseInt(year), parseInt(month) - 1), "MMMM yyyy", { locale: id });
+
+    // Design Colors (matching the app's theme)
+    const primaryColor = [40, 116, 182]; // Deep blue
+
+    // Header Section
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(24);
+    doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+    doc.text("myUang", 14, 22);
+    
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text("Laporan Keuangan Pribadi Cerdas", 14, 28);
+
+    doc.setFontSize(14);
+    doc.setTextColor(50, 50, 50);
+    doc.text(`Periode: ${monthLabel}`, 14, 45);
+
+    // Summary Box
+    doc.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+    doc.setFillColor(245, 248, 252);
+    doc.roundedRect(14, 50, 182, 35, 3, 3, 'FD');
+
+    doc.setFontSize(11);
+    doc.setTextColor(80, 80, 80);
+    doc.text("Ringkasan Arus Kas:", 20, 60);
+    
+    doc.setFontSize(12);
+    doc.setTextColor(34, 197, 94); // Green
+    doc.text(`Total Pemasukan: Rp ${stats.income.toLocaleString('id-ID')}`, 20, 70);
+    
+    doc.setTextColor(239, 68, 68); // Red
+    doc.text(`Total Pengeluaran: Rp ${stats.expenses.toLocaleString('id-ID')}`, 20, 78);
+
+    const balance = stats.income - stats.expenses;
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Saldo Akhir: Rp ${balance.toLocaleString('id-ID')}`, 120, 70);
+
+    // Table
+    const tableData = rawTransactions.map(tx => {
+      const category = CATEGORIES.find(c => c.id === tx.category)?.name || tx.category;
+      return [
+        format(parseISO(tx.date), "dd/MM/yyyy"),
+        category,
+        tx.description,
+        tx.type === "income" ? "Pemasukan" : "Pengeluaran",
+        `Rp ${tx.amount.toLocaleString('id-ID')}`
+      ];
+    });
+
+    autoTable(doc, {
+      startY: 95,
+      head: [['Tanggal', 'Kategori', 'Keterangan', 'Tipe', 'Jumlah']],
+      body: tableData,
+      theme: 'grid',
+      headStyles: { 
+        fillColor: primaryColor, 
+        textColor: [255, 255, 255],
+        fontSize: 10,
+        fontStyle: 'bold'
+      },
+      bodyStyles: { 
+        fontSize: 9,
+        cellPadding: 4
+      },
+      columnStyles: {
+        4: { halign: 'right' }
+      },
+      alternateRowStyles: {
+        fillColor: [250, 250, 250]
+      }
+    });
+
+    // Footer
+    const pageCount = (doc as any).internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(
+        `Dicetak dari myUang pada ${format(new Date(), "dd/MM/yyyy HH:mm")} - Halaman ${i} dari ${pageCount}`,
+        14, 
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    doc.save(`myUang-Laporan-${selectedMonth}.pdf`);
   };
 
   const generateMonthOptions = () => {
@@ -437,7 +557,22 @@ export default function Home() {
               <p className="text-muted-foreground">Analisis performa keuangan Anda bulan ini.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2"><Download className="h-4 w-4" /> Ekspor</Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-10 gap-2">
+                    <Download className="h-4 w-4" /> Ekspor
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[200px]">
+                  <DropdownMenuItem onClick={exportToCSV} className="cursor-pointer">
+                    <FileText className="mr-2 h-4 w-4" /> Format CSV (.csv)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={exportToPDF} className="cursor-pointer">
+                    <FileDown className="mr-2 h-4 w-4" /> Format PDF (.pdf)
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               <div className="flex items-center gap-2 bg-card px-3 py-2 rounded-lg border shadow-sm">
                 <CalendarIcon className="h-4 w-4 text-muted-foreground" />
                 <Select value={selectedMonth} onValueChange={setSelectedMonth}>
