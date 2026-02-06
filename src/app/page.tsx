@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -36,7 +35,8 @@ import {
   ArrowRight,
   MousePointer2,
   Lock,
-  Zap
+  Zap,
+  Target
 } from "lucide-react";
 import Image from "next/image";
 import { format } from "date-fns";
@@ -535,4 +535,3 @@ export default function Home() {
     </div>
   );
 }
-
