@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -18,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Wallet, LogIn, UserPlus, Calendar as CalendarIcon, Search, Download } from "lucide-react";
+import { Wallet, LogIn, UserPlus, Calendar as CalendarIcon, Search, Download, Filter, ArrowUpDown } from "lucide-react";
 import Image from "next/image";
 import { format } from "date-fns";
 
@@ -28,6 +29,8 @@ export default function Home() {
   
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), "yyyy-MM"));
   const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState("all");
+  const [sortBy, setSortBy] = useState("date-desc");
 
   const transactionsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
@@ -46,13 +49,24 @@ export default function Home() {
 
   const { data: rawTransactions, isLoading: isTransactionsLoading } = useCollection<Transaction>(transactionsQuery);
 
-  const filteredTransactions = useMemo(() => {
+  const filteredAndSortedTransactions = useMemo(() => {
     if (!rawTransactions) return [];
-    return rawTransactions.filter(tx => 
-      tx.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tx.category.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [rawTransactions, searchQuery]);
+    
+    let filtered = rawTransactions.filter(tx => {
+      const matchesSearch = tx.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            tx.category.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesType = filterType === "all" || tx.type === filterType;
+      return matchesSearch && matchesType;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "date-desc") return b.date.localeCompare(a.date);
+      if (sortBy === "date-asc") return a.date.localeCompare(b.date);
+      if (sortBy === "amount-desc") return b.amount - a.amount;
+      if (sortBy === "amount-asc") return a.amount - b.amount;
+      return 0;
+    });
+  }, [rawTransactions, searchQuery, filterType, sortBy]);
 
   const stats = useMemo(() => {
     if (!rawTransactions) return { income: 0, expenses: 0 };
@@ -165,10 +179,10 @@ export default function Home() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Ringkasan Keuangan</h1>
-              <p className="text-muted-foreground">Kelola anggaran dan pantau pengeluaran Anda dengan cerdas.</p>
+              <p className="text-muted-foreground">Analisis performa keuangan Anda bulan ini.</p>
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2"><Download className="h-4 w-4" /> Ekspor CSV</Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2"><Download className="h-4 w-4" /> Ekspor</Button>
               <div className="flex items-center gap-2 bg-card px-3 py-2 rounded-lg border shadow-sm">
                 <CalendarIcon className="h-4 w-4 text-muted-foreground" />
                 <Select value={selectedMonth} onValueChange={setSelectedMonth}>
@@ -203,31 +217,62 @@ export default function Home() {
 
           {/* Detail Transaksi */}
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold">Riwayat Transaksi</h2>
-                <p className="text-sm text-muted-foreground">Lihat detail aliran uang Anda</p>
+                <p className="text-sm text-muted-foreground">Kelola detail arus kas masuk dan keluar</p>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="relative group">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+              
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Search */}
+                <div className="relative group w-full sm:w-auto">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input 
                     placeholder="Cari transaksi..." 
-                    className="pl-9 w-full sm:w-[250px] bg-card border-muted-foreground/20 focus:border-primary transition-all" 
+                    className="pl-9 w-full sm:w-[200px] bg-card" 
                     value={searchQuery} 
                     onChange={(e) => setSearchQuery(e.target.value)} 
                   />
                 </div>
+
+                {/* Filter Tipe */}
+                <Select value={filterType} onValueChange={setFilterType}>
+                  <SelectTrigger className="w-[130px] bg-card">
+                    <Filter className="h-3 w-3 mr-2 text-muted-foreground" />
+                    <SelectValue placeholder="Tipe" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua</SelectItem>
+                    <SelectItem value="income">Pemasukan</SelectItem>
+                    <SelectItem value="expense">Pengeluaran</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                {/* Urutkan */}
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger className="w-[150px] bg-card">
+                    <ArrowUpDown className="h-3 w-3 mr-2 text-muted-foreground" />
+                    <SelectValue placeholder="Urutkan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="date-desc">Terbaru</SelectItem>
+                    <SelectItem value="date-asc">Terlama</SelectItem>
+                    <SelectItem value="amount-desc">Terbesar</SelectItem>
+                    <SelectItem value="amount-asc">Terkecil</SelectItem>
+                  </SelectContent>
+                </Select>
+
                 <AddTransactionDialog />
               </div>
             </div>
+            
             <div className="rounded-2xl bg-card border shadow-sm p-4">
               {isTransactionsLoading ? (
                 <div className="flex flex-col items-center justify-center py-20 gap-4">
                   <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
                   <p className="text-sm font-medium text-muted-foreground">Menarik data transaksi...</p>
                 </div>
-              ) : <TransactionList transactions={filteredTransactions} />}
+              ) : <TransactionList transactions={filteredAndSortedTransactions} />}
             </div>
           </div>
         </div>

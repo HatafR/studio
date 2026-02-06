@@ -28,13 +28,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Transaction } from "./transaction-list";
 
 export const CATEGORIES = [
-  { id: "food", name: "Makanan & Minuman", icon: Utensils },
-  { id: "transport", name: "Transportasi", icon: Car },
-  { id: "salary", name: "Gaji", icon: Banknote },
-  { id: "shopping", name: "Belanja", icon: ShoppingBag },
-  { id: "entertainment", name: "Hiburan", icon: Gamepad2 },
-  { id: "utilities", name: "Tagihan", icon: Zap },
-  { id: "other", name: "Lainnya", icon: MoreHorizontal },
+  { id: "food", name: "Makanan & Minuman", icon: Utensils, color: "hsl(var(--chart-1))", bg: "bg-orange-500/10", text: "text-orange-600" },
+  { id: "transport", name: "Transportasi", icon: Car, color: "hsl(var(--chart-2))", bg: "bg-blue-500/10", text: "text-blue-600" },
+  { id: "salary", name: "Gaji", icon: Banknote, color: "hsl(var(--chart-3))", bg: "bg-green-500/10", text: "text-green-600" },
+  { id: "shopping", name: "Belanja", icon: ShoppingBag, color: "hsl(var(--chart-4))", bg: "bg-purple-500/10", text: "text-purple-600" },
+  { id: "entertainment", name: "Hiburan", icon: Gamepad2, color: "hsl(var(--chart-5))", bg: "bg-pink-500/10", text: "text-pink-600" },
+  { id: "utilities", name: "Tagihan", icon: Zap, color: "hsl(200, 70%, 50%)", bg: "bg-yellow-500/10", text: "text-yellow-600" },
+  { id: "other", name: "Lainnya", icon: MoreHorizontal, color: "hsl(0, 0%, 50%)", bg: "bg-gray-500/10", text: "text-gray-600" },
 ];
 
 interface AddTransactionDialogProps {
