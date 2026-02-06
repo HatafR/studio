@@ -40,7 +40,8 @@ import {
   Zap,
   Target,
   FileText,
-  FileDown
+  FileDown,
+  Calendar
 } from "lucide-react";
 import Image from "next/image";
 import { format, parseISO } from "date-fns";
@@ -454,7 +455,7 @@ export default function Home() {
               </DropdownMenu>
 
               <div className="flex items-center gap-2 bg-card px-3 py-2 rounded-lg border shadow-sm">
-                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                <Calendar className="h-4 w-4 text-muted-foreground" />
                 <Select value={selectedMonth} onValueChange={setSelectedMonth}>
                   <SelectTrigger className="w-[150px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0 font-medium">
                     <SelectValue placeholder={t.chooseMonth} />
