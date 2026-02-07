@@ -2,7 +2,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowUpCircle, ArrowDownCircle, Wallet, TrendingUp } from "lucide-react";
+import { ArrowUpCircle, ArrowDownCircle, Wallet, TrendingUp, Sparkles } from "lucide-react";
 import { useLanguage } from "./language-context";
 
 interface StatsCardsProps {
@@ -24,50 +24,55 @@ export function StatsCards({ income, expenses }: StatsCardsProps) {
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
-      <Card className="overflow-hidden border-none bg-primary shadow-xl shadow-primary/20 relative group">
-        <div className="absolute top-0 right-0 p-8 opacity-10 transform scale-150 group-hover:scale-110 transition-transform">
-          <TrendingUp className="h-24 w-24" />
+      {/* Balance Card - Primary Accent */}
+      <Card className="overflow-hidden border-none bg-primary shadow-xl shadow-primary/20 relative group transition-all duration-300 hover:scale-[1.02]">
+        <div className="absolute -top-4 -right-4 p-8 opacity-10 transform rotate-12 group-hover:rotate-0 transition-transform duration-500">
+          <Wallet className="h-32 w-32" />
         </div>
         <CardContent className="p-8 text-primary-foreground relative">
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2 opacity-80">
-              <Wallet className="h-4 w-4" />
-              <p className="text-sm font-medium uppercase tracking-wider">{t.availableBalance}</p>
+              <div className="h-6 w-6 rounded-full bg-white/20 flex items-center justify-center">
+                <Sparkles className="h-3 w-3" />
+              </div>
+              <p className="text-xs font-bold uppercase tracking-[0.15em]">{t.availableBalance}</p>
             </div>
-            <h3 className="text-4xl font-bold tracking-tight">
+            <h3 className="text-4xl font-black tracking-tight drop-shadow-sm">
               {formatCurrency(balance)}
             </h3>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border border-border bg-card shadow-sm hover:shadow-md transition-shadow">
+      {/* Income Card */}
+      <Card className="border border-border/50 bg-card shadow-sm hover:shadow-md transition-all duration-300 hover:border-green-500/30">
         <CardContent className="p-8">
           <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t.totalIncome}</p>
-              <h3 className="text-3xl font-bold text-green-600 dark:text-green-400">
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t.totalIncome}</p>
+              <h3 className="text-3xl font-black text-green-600 dark:text-green-400 tabular-nums">
                 +{formatCurrency(income)}
               </h3>
             </div>
-            <div className="rounded-2xl bg-green-100 dark:bg-green-900/30 p-4 text-green-600 dark:text-green-400">
-              <ArrowUpCircle className="h-8 w-8" />
+            <div className="rounded-3xl bg-green-500/10 p-5 text-green-600 dark:text-green-400 group">
+              <ArrowUpCircle className="h-8 w-8 transition-transform group-hover:-translate-y-1" />
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border border-border bg-card shadow-sm hover:shadow-md transition-shadow">
+      {/* Expense Card */}
+      <Card className="border border-border/50 bg-card shadow-sm hover:shadow-md transition-all duration-300 hover:border-destructive/30">
         <CardContent className="p-8">
           <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t.totalExpense}</p>
-              <h3 className="text-3xl font-bold text-destructive">
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t.totalExpense}</p>
+              <h3 className="text-3xl font-black text-destructive tabular-nums">
                 -{formatCurrency(expenses)}
               </h3>
             </div>
-            <div className="rounded-2xl bg-red-100 dark:bg-red-900/30 p-4 text-destructive">
-              <ArrowDownCircle className="h-8 w-8" />
+            <div className="rounded-3xl bg-destructive/10 p-5 text-destructive group">
+              <ArrowDownCircle className="h-8 w-8 transition-transform group-hover:translate-y-1" />
             </div>
           </div>
         </CardContent>

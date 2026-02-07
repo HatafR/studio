@@ -55,20 +55,22 @@ export default function Home() {
   const { t, language, setLanguage } = useLanguage();
   const firestore = useFirestore();
   
-  const [selectedMonth, setSelectedMonth] = useState(format(new Date(), "yyyy-MM"));
+  const [selectedMonth, setSelectedMonth] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [sortBy, setSortBy] = useState("date-desc");
-  const [currentYear, setCurrentYear] = useState("2025");
+  const [currentYear, setCurrentYear] = useState("");
 
   const dateLocale = language === 'id' ? id : enUS;
 
   useEffect(() => {
-    setCurrentYear(new Date().getFullYear().toString());
+    const now = new Date();
+    setSelectedMonth(format(now, "yyyy-MM"));
+    setCurrentYear(now.getFullYear().toString());
   }, []);
 
   const transactionsQuery = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (!user || !firestore || !selectedMonth) return null;
     
     const [year, month] = selectedMonth.split("-").map(Number);
     const startDate = format(new Date(year, month - 1, 1), "yyyy-MM-dd");
@@ -344,7 +346,7 @@ export default function Home() {
                           <Label htmlFor="password">{t.password}</Label>
                           <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                         </div>
-                        <Button type="submit" className="w-full h-14 text-lg font-extrabold" disabled={authLoading}>
+                        <Button type="submit" className="w-full h-14 text-lg font-extrabold shadow-lg shadow-primary/20" disabled={authLoading}>
                           {authLoading ? t.processing : isLoginView ? t.login : t.signup}
                         </Button>
                         <div className="text-center pt-2">
@@ -416,7 +418,7 @@ export default function Home() {
                   <div className="space-y-8">
                     <h2 className="text-4xl lg:text-6xl font-black leading-[1.1]">{t.ctaTitle}</h2>
                     <p className="text-xl opacity-90">{t.ctaDesc}</p>
-                    <Button size="lg" variant="secondary" className="h-16 px-12 text-xl font-black rounded-2xl" onClick={scrollToAuth}>
+                    <Button size="lg" variant="secondary" className="h-16 px-12 text-xl font-black rounded-2xl shadow-xl" onClick={scrollToAuth}>
                       {t.ctaButton} <ArrowRight className="ml-2 h-6 w-6" />
                     </Button>
                   </div>
@@ -443,7 +445,7 @@ export default function Home() {
               </div>
             </div>
             <div className="pt-12 border-t mt-12">
-              <p className="text-sm font-semibold text-muted-foreground">© {currentYear} {t.appName}.</p>
+              <p className="text-sm font-semibold text-muted-foreground">© {currentYear || "2025"} {t.appName}.</p>
             </div>
           </div>
         </footer>
@@ -452,35 +454,40 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20">
       <DashboardHeader />
       <main className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="flex flex-col gap-10">
+          {/* Header Stats & Title */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">{t.financialSummary}</h1>
-              <p className="text-muted-foreground">{t.monthlyAnalysis}</p>
+              <h1 className="text-3xl font-black tracking-tight">{t.financialSummary}</h1>
+              <p className="text-muted-foreground mt-1">{t.monthlyAnalysis}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-10 gap-2">
+                  <Button variant="outline" size="sm" className="h-11 rounded-xl gap-2 font-bold px-4 border-2">
                     <Download className="h-4 w-4" /> {t.export}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={exportToCSV}><FileText className="mr-2 h-4 w-4" /> CSV</DropdownMenuItem>
-                  <DropdownMenuItem onClick={exportToPDF}><FileDown className="mr-2 h-4 w-4" /> PDF</DropdownMenuItem>
+                <DropdownMenuContent align="end" className="rounded-xl border-2">
+                  <DropdownMenuItem onClick={exportToCSV} className="font-bold"><FileText className="mr-2 h-4 w-4" /> CSV</DropdownMenuItem>
+                  <DropdownMenuItem onClick={exportToPDF} className="font-bold"><FileDown className="mr-2 h-4 w-4" /> PDF</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <div className="flex items-center gap-2 bg-card px-3 py-2 rounded-lg border shadow-sm">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center gap-2 bg-card px-4 py-2.5 rounded-xl border-2 shadow-sm">
+                <Calendar className="h-4 w-4 text-primary" />
                 <Select key={`month-${language}`} value={selectedMonth} onValueChange={setSelectedMonth}>
-                  <SelectTrigger className="w-[150px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0 font-medium">
+                  <SelectTrigger className="w-[160px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0 font-black">
                     <SelectValue placeholder={t.chooseMonth} />
                   </SelectTrigger>
-                  <SelectContent>{generateMonthOptions().map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent>
+                  <SelectContent className="rounded-xl border-2">
+                    {generateMonthOptions().map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value} className="font-bold">{opt.label}</SelectItem>
+                    ))}
+                  </SelectContent>
                 </Select>
               </div>
             </div>
@@ -497,47 +504,52 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-3">
             <BudgetTracker currentExpenses={stats.expenses} />
             <SavingsGoals />
             <AIInsights transactions={rawTransactions || []} />
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-6 pt-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold">{t.transactionHistory}</h2>
+                <h2 className="text-2xl font-black">{t.transactionHistory}</h2>
                 <p className="text-sm text-muted-foreground">{t.manageCashflow}</p>
               </div>
               
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative group w-full sm:w-auto">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input placeholder={t.searchPlaceholder} className="pl-9 w-full sm:w-[200px]" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input 
+                    placeholder={t.searchPlaceholder} 
+                    className="pl-9 w-full sm:w-[220px] rounded-xl border-2 focus-visible:ring-offset-1" 
+                    value={searchQuery} 
+                    onChange={(e) => setSearchQuery(e.target.value)} 
+                  />
                 </div>
 
                 <Select key={`type-${language}`} value={filterType} onValueChange={setFilterType}>
-                  <SelectTrigger className="w-[130px]">
-                    <Filter className="h-3 w-3 mr-2 text-muted-foreground" />
+                  <SelectTrigger className="w-[140px] rounded-xl border-2 h-10 font-bold">
+                    <Filter className="h-3 w-3 mr-2 text-primary" />
                     <SelectValue placeholder={t.type} />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t.all}</SelectItem>
-                    <SelectItem value="income">{t.income}</SelectItem>
-                    <SelectItem value="expense">{t.expense}</SelectItem>
+                  <SelectContent className="rounded-xl border-2">
+                    <SelectItem value="all" className="font-bold">{t.all}</SelectItem>
+                    <SelectItem value="income" className="font-bold text-green-600">{t.income}</SelectItem>
+                    <SelectItem value="expense" className="font-bold text-destructive">{t.expense}</SelectItem>
                   </SelectContent>
                 </Select>
 
                 <Select key={`sort-${language}`} value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-[150px]">
-                    <ArrowUpDown className="h-3 w-3 mr-2 text-muted-foreground" />
+                  <SelectTrigger className="w-[160px] rounded-xl border-2 h-10 font-bold">
+                    <ArrowUpDown className="h-3 w-3 mr-2 text-primary" />
                     <SelectValue placeholder={t.sortBy} />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="date-desc">{t.newest}</SelectItem>
-                    <SelectItem value="date-asc">{t.oldest}</SelectItem>
-                    <SelectItem value="amount-desc">{t.largest}</SelectItem>
-                    <SelectItem value="amount-asc">{t.smallest}</SelectItem>
+                  <SelectContent className="rounded-xl border-2">
+                    <SelectItem value="date-desc" className="font-bold">{t.newest}</SelectItem>
+                    <SelectItem value="date-asc" className="font-bold">{t.oldest}</SelectItem>
+                    <SelectItem value="amount-desc" className="font-bold">{t.largest}</SelectItem>
+                    <SelectItem value="amount-asc" className="font-bold">{t.smallest}</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -545,10 +557,11 @@ export default function Home() {
               </div>
             </div>
             
-            <div className="rounded-2xl bg-card border shadow-sm p-4">
+            <div className="rounded-[2rem] bg-card border-2 shadow-sm p-6">
               {isTransactionsLoading ? (
-                <div className="flex flex-col items-center justify-center py-20 gap-4">
-                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+                <div className="flex flex-col items-center justify-center py-24 gap-4">
+                  <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+                  <p className="text-sm font-bold animate-pulse text-muted-foreground">Synchronizing data...</p>
                 </div>
               ) : <TransactionList transactions={filteredAndSortedTransactions} />}
             </div>
