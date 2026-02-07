@@ -121,13 +121,13 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                   <Activity className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{language === 'id' ? 'Skor Kesehatan' : 'Health Score'}</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{t.healthScore}</p>
                   <p className="text-sm font-black">{healthScore.toFixed(0)}/100</p>
                 </div>
               </div>
               <div className="text-right">
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${healthScore > 70 ? 'bg-green-100 text-green-700' : healthScore > 40 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
-                  {healthScore > 70 ? (language === 'id' ? 'Sangat Baik' : 'Excellent') : healthScore > 40 ? (language === 'id' ? 'Cukup' : 'Fair') : (language === 'id' ? 'Berisiko' : 'At Risk')}
+                  {healthScore > 70 ? t.excellent : healthScore > 40 ? t.fair : t.atRisk}
                 </span>
               </div>
             </div>
@@ -162,7 +162,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                 <Sparkles className="h-8 w-8 text-primary animate-pulse" />
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-bold">{language === 'id' ? 'Dapatkan Insight Cerdas' : 'Get Smart Insights'}</p>
+                <p className="text-sm font-bold">{t.getInsights}</p>
               </div>
               <Button size="sm" className="rounded-full px-8 shadow-lg shadow-primary/20" onClick={generateInsights} disabled={loading}>
                 {loading ? t.aiLoading : t.aiAnalysis}

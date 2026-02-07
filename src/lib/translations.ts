@@ -126,6 +126,11 @@ export const translations = {
     aiLoading: 'AI sedang menganalisis...',
     aiSummary: 'Ringkasan',
     aiAdvice: 'Saran Finansial',
+    healthScore: 'Skor Kesehatan',
+    excellent: 'Sangat Baik',
+    fair: 'Cukup',
+    atRisk: 'Berisiko',
+    getInsights: 'Dapatkan Insight Cerdas',
   },
   en: {
     // General
@@ -251,5 +256,10 @@ export const translations = {
     aiLoading: 'AI is analyzing...',
     aiSummary: 'Summary',
     aiAdvice: 'Financial Advice',
+    healthScore: 'Health Score',
+    excellent: 'Excellent',
+    fair: 'Fair',
+    atRisk: 'At Risk',
+    getInsights: 'Get Smart Insights',
   }
 };
