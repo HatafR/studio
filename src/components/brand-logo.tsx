@@ -27,7 +27,7 @@ export function BrandLogo({
       </div>
       {showText && (
         <span className={cn("font-headline font-black tracking-tighter text-primary", textSize)}>
-          my<span className="text-foreground/90">Uang</span>
+          myUang
         </span>
       )}
     </div>
