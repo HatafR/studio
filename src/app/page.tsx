@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BrandLogo } from "@/components/brand-logo";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +27,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { 
-  Wallet, 
   Search, 
   Download, 
   Filter, 
@@ -252,12 +252,7 @@ export default function Home() {
       <div className="flex min-h-screen flex-col bg-background selection:bg-primary/20">
         <header className="fixed top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
           <div className="container mx-auto flex h-16 items-center justify-between px-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-                <Wallet className="h-6 w-6" />
-              </div>
-              <span className="font-headline text-2xl font-bold tracking-tight text-primary">{t.appName}</span>
-            </div>
+            <BrandLogo />
             <nav className="hidden md:flex items-center gap-6">
               <a href="#features" className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">{language === 'id' ? 'Fitur' : 'Features'}</a>
               <a href="#how-it-works" className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">{language === 'id' ? 'Cara Kerja' : 'How it Works'}</a>
@@ -266,23 +261,23 @@ export default function Home() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="gap-2 font-semibold">
+                  <Button variant="ghost" size="sm" className="gap-2 font-bold hover:bg-primary/5 rounded-full px-4">
                     <Languages className="h-4 w-4" />
                     {language === 'id' ? 'Bahasa' : 'Language'}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setLanguage('id')} className={language === 'id' ? 'bg-primary/10 font-bold' : ''}>
+                <DropdownMenuContent align="end" className="rounded-xl border-2">
+                  <DropdownMenuItem onClick={() => setLanguage('id')} className={language === 'id' ? 'bg-primary/10 font-bold' : 'font-medium'}>
                     Bahasa Indonesia
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? 'bg-primary/10 font-bold' : ''}>
+                  <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? 'bg-primary/10 font-bold' : 'font-medium'}>
                     English
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Button variant="ghost" size="sm" className="font-semibold" onClick={() => { setIsLoginView(true); scrollToAuth(); }}>{t.login}</Button>
-              <Button size="sm" className="rounded-full shadow-lg shadow-primary/20 font-bold px-6" onClick={() => { setIsLoginView(false); scrollToAuth(); }}>{language === 'id' ? 'Daftar Gratis' : 'Sign Up Free'}</Button>
+              <Button variant="ghost" size="sm" className="font-bold rounded-full px-6" onClick={() => { setIsLoginView(true); scrollToAuth(); }}>{t.login}</Button>
+              <Button size="sm" className="rounded-full shadow-lg shadow-primary/20 font-black px-8" onClick={() => { setIsLoginView(false); scrollToAuth(); }}>{language === 'id' ? 'Daftar Gratis' : 'Sign Up Free'}</Button>
             </nav>
           </div>
         </header>
@@ -395,7 +390,7 @@ export default function Home() {
                   { icon: Zap, title: t.monthlyBudget, desc: t.budgetAlert },
                   { icon: Sparkles, title: t.aiSmartAdvisor, desc: t.realtimeAI },
                   { icon: Lock, title: t.privacyGuaranteed, desc: t.highEncryption },
-                  { icon: Wallet, title: t.financialSummary, desc: t.monthlyAnalysis },
+                  { icon: BrandLogo, title: t.financialSummary, desc: t.monthlyAnalysis },
                 ].map((item, i) => (
                   <Card key={i} className="border-none shadow-sm hover:shadow-md transition-shadow">
                     <CardHeader>
@@ -435,12 +430,7 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="grid gap-12 md:grid-cols-4">
               <div className="col-span-2 space-y-6">
-                <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground">
-                    <Wallet className="h-6 w-6" />
-                  </div>
-                  <span className="font-black text-2xl">{t.appName}</span>
-                </div>
+                <BrandLogo textSize="text-3xl" />
                 <p className="text-muted-foreground max-w-[400px]">{t.footerDesc}</p>
               </div>
             </div>
