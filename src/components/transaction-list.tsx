@@ -68,27 +68,27 @@ export function TransactionList({ transactions }: TransactionListProps) {
 
   if (transactions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in zoom-in duration-500">
-        <div className="bg-muted p-8 rounded-full mb-6">
-          <SearchX className="h-16 w-16 text-muted-foreground/30" />
+      <div className="flex flex-col items-center justify-center py-16 md:py-24 text-center animate-in fade-in zoom-in duration-500">
+        <div className="bg-muted p-6 md:p-8 rounded-full mb-4 md:mb-6">
+          <SearchX className="h-12 w-12 md:h-16 md:w-16 text-muted-foreground/30" />
         </div>
-        <h3 className="text-xl font-bold">{t.noDataFound}</h3>
-        <p className="text-muted-foreground max-w-[300px] mx-auto mt-2">{t.adjustSearch}</p>
+        <h3 className="text-lg md:text-xl font-bold">{t.noDataFound}</h3>
+        <p className="text-sm text-muted-foreground max-w-[280px] md:max-w-[300px] mx-auto mt-2">{t.adjustSearch}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {groupedTransactions.map(([date, txs]) => (
-        <div key={date} className="space-y-3">
+        <div key={date} className="space-y-2 md:space-y-3">
           <div className="flex items-center gap-2 px-1">
-            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <Calendar className="h-3 w-3 text-muted-foreground" />
+            <h3 className="text-[10px] md:text-xs font-bold text-muted-foreground uppercase tracking-wider">
               {getDateHeader(date)}
             </h3>
           </div>
-          <div className="divide-y divide-border border rounded-2xl overflow-hidden bg-card/50">
+          <div className="divide-y divide-border border rounded-xl md:rounded-2xl overflow-hidden bg-card/50">
             {txs.map((tx) => {
               const categoryInfo = CATEGORIES.find((c) => c.id === tx.category) || {
                 icon: MoreHorizontal,
@@ -103,37 +103,37 @@ export function TransactionList({ transactions }: TransactionListProps) {
               return (
                 <div
                   key={tx.id}
-                  className="group flex items-center justify-between p-4 transition-all hover:bg-muted/40"
+                  className="group flex items-center justify-between p-3 md:p-4 transition-all hover:bg-muted/40"
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 md:gap-4 min-w-0">
                     <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl shrink-0 ${
+                      className={`flex h-9 w-9 md:h-11 md:w-11 items-center justify-center rounded-lg md:rounded-xl shrink-0 ${
                         isIncome 
                           ? "bg-green-100 text-green-600" 
                           : "bg-primary/10 text-primary"
                       }`}
                     >
-                      {isIncome ? <ArrowUpRight className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
+                      {isIncome ? <ArrowUpRight className="h-4 w-4 md:h-5 md:w-5" /> : <Icon className="h-4 w-4 md:h-5 md:w-5" />}
                     </div>
-                    <div className="space-y-1 min-w-0">
-                      <h4 className="font-bold text-foreground leading-tight text-sm sm:text-base truncate">{tx.description}</h4>
+                    <div className="space-y-0.5 md:space-y-1 min-w-0">
+                      <h4 className="font-bold text-foreground leading-tight text-xs md:text-base truncate pr-2">{tx.description}</h4>
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className={`${categoryInfo.bg} ${categoryInfo.text} border-none font-medium px-2 py-0 h-5 text-[10px]`}>
+                        <Badge variant="secondary" className={`${categoryInfo.bg} ${categoryInfo.text} border-none font-medium px-1.5 py-0 h-4 md:h-5 text-[9px] md:text-[10px]`}>
                           {language === 'id' ? categoryInfo.name_id : categoryInfo.name_en}
                         </Badge>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 shrink-0">
-                    <div className={`text-right font-black text-sm sm:text-base tabular-nums ${isIncome ? "text-green-600" : "text-destructive"}`}>
+                  <div className="flex items-center gap-2 md:gap-4 shrink-0">
+                    <div className={`text-right font-black text-xs md:text-base tabular-nums ${isIncome ? "text-green-600" : "text-destructive"}`}>
                       {isIncome ? "+" : "-"}{formatCurrency(tx.amount)}
                     </div>
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button variant="ghost" size="icon" onClick={() => setEditingTransaction(tx)} className="h-8 w-8 rounded-full">
-                        <Edit2 className="h-4 w-4" />
+                    <div className="flex items-center gap-0.5 md:gap-1 md:opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="ghost" size="icon" onClick={() => setEditingTransaction(tx)} className="h-7 w-7 md:h-8 md:w-8 rounded-full">
+                        <Edit2 className="h-3.5 w-3.5 md:h-4 md:w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(tx.id)} className="h-8 w-8 rounded-full text-destructive">
-                        <Trash2 className="h-4 w-4" />
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(tx.id)} className="h-7 w-7 md:h-8 md:w-8 rounded-full text-destructive">
+                        <Trash2 className="h-3.5 w-3.5 md:h-4 md:w-4" />
                       </Button>
                     </div>
                   </div>
