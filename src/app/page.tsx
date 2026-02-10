@@ -467,7 +467,7 @@ export default function Home() {
     <div className="min-h-screen bg-background pb-20">
       <DashboardHeader />
       <main className="container mx-auto px-4 py-6 lg:py-8 max-w-6xl">
-        <div className="flex flex-col gap-8 lg:gap-10">
+        <div className="flex flex-col gap-6 md:gap-10">
           {/* Header Stats & Title */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="text-center lg:text-left">
@@ -491,7 +491,7 @@ export default function Home() {
                 <div className="flex items-center gap-2 bg-card px-3 lg:px-4 py-2 lg:py-2.5 rounded-xl border-2 shadow-sm w-full sm:w-auto justify-center">
                   <Calendar className="h-4 w-4 text-primary shrink-0" />
                   <Select key={`month-${language}`} value={selectedMonth} onValueChange={setSelectedMonth}>
-                    <SelectTrigger className="w-[140px] lg:w-[160px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0 font-black text-sm">
+                    <SelectTrigger className="w-full sm:w-[140px] lg:w-[160px] bg-transparent border-none shadow-none focus:ring-0 h-auto p-0 font-black text-sm">
                       <SelectValue placeholder={t.chooseMonth} />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-2">

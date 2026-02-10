@@ -4,6 +4,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowUpCircle, ArrowDownCircle, Wallet, TrendingUp, Sparkles } from "lucide-react";
 import { useLanguage } from "./language-context";
+import { cn } from "@/lib/utils";
 
 interface StatsCardsProps {
   income: number;
@@ -37,7 +38,7 @@ export function StatsCards({ income, expenses }: StatsCardsProps) {
               </div>
               <p className="text-[10px] md:text-xs font-bold uppercase tracking-[0.15em]">{t.availableBalance}</p>
             </div>
-            <h3 className="text-3xl md:text-4xl font-black tracking-tight drop-shadow-sm truncate">
+            <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight drop-shadow-sm break-words">
               {formatCurrency(balance)}
             </h3>
           </div>
@@ -46,15 +47,15 @@ export function StatsCards({ income, expenses }: StatsCardsProps) {
 
       {/* Income Card */}
       <Card className="border border-border/50 bg-card shadow-sm hover:shadow-md transition-all duration-300 hover:border-green-500/30">
-        <CardContent className="p-6 md:p-8">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1 md:space-y-2 min-w-0">
+        <CardContent className="p-5 md:p-8 h-full flex items-center">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <div className="space-y-1 md:space-y-2 min-w-0 flex-1">
               <p className="text-[10px] md:text-xs font-bold text-muted-foreground uppercase tracking-widest">{t.totalIncome}</p>
-              <h3 className="text-2xl md:text-3xl font-black text-green-600 dark:text-green-400 tabular-nums truncate">
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-green-600 dark:text-green-400 tabular-nums break-words leading-tight">
                 +{formatCurrency(income)}
               </h3>
             </div>
-            <div className="rounded-2xl md:rounded-3xl bg-green-500/10 p-3 md:p-5 text-green-600 dark:text-green-400 shrink-0">
+            <div className="rounded-2xl bg-green-500/10 p-3 md:p-5 text-green-600 dark:text-green-400 shrink-0">
               <ArrowUpCircle className="h-6 w-6 md:h-8 md:w-8" />
             </div>
           </div>
@@ -63,15 +64,15 @@ export function StatsCards({ income, expenses }: StatsCardsProps) {
 
       {/* Expense Card */}
       <Card className="border border-border/50 bg-card shadow-sm hover:shadow-md transition-all duration-300 hover:border-destructive/30">
-        <CardContent className="p-6 md:p-8">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1 md:space-y-2 min-w-0">
+        <CardContent className="p-5 md:p-8 h-full flex items-center">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <div className="space-y-1 md:space-y-2 min-w-0 flex-1">
               <p className="text-[10px] md:text-xs font-bold text-muted-foreground uppercase tracking-widest">{t.totalExpense}</p>
-              <h3 className="text-2xl md:text-3xl font-black text-destructive tabular-nums truncate">
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-destructive tabular-nums break-words leading-tight">
                 -{formatCurrency(expenses)}
               </h3>
             </div>
-            <div className="rounded-2xl md:rounded-3xl bg-destructive/10 p-3 md:p-5 text-destructive shrink-0">
+            <div className="rounded-2xl bg-destructive/10 p-3 md:p-5 text-destructive shrink-0">
               <ArrowDownCircle className="h-6 w-6 md:h-8 md:w-8" />
             </div>
           </div>
